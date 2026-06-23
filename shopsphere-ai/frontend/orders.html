@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+</div>
+
+<div style="min-height:100vh;padding:calc(70px + 3rem) 2rem 3rem;max-width:1200px;margin:0 auto;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;" data-aos="fade-up">
+    <div>
+      <h1 style="font-size:2rem;font-weight:900;">📦 My Orders</h1>
+      <p style="color:var(--text-secondary);margin-top:4px;">Track and manage your orders</p>
+    </div>
+    <a href="/products.html" class="btn btn-primary btn-sm">+ Shop More</a>
+  </div>
+
+  <!-- Status Filter Tabs -->
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem;" data-aos="fade-up">
+    ${['All', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map((status, i) => `
+      <button class="btn btn-sm ${i === 0 ? 'btn-primary' : 'btn-outline'}" onclick="filterByStatus('${status}', this)">
+        ${status}
+      </button>
+    `).join('')}
+  </div>
+
+  <div id="orders-container">
+    <div style="text-align:center;padding:3rem;color:var(--text-tertiary);">
+      <div class="preloader-spinner" style="width:40px;height:40px;border-width:2px;margin:0 auto 1rem;"></div>
+      Loading your orders...
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Order Details</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="order-modal-content"></div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  if (!SS.Auth.isLoggedIn()) {
+    window.location.href = '/login.html';
+  }
+
+  let allOrders = [];
+
+  async function loadOrders() {
+    try {
+      const data = await SS.api.get('/orders/my');
+      allOrders = data.orders;
+      renderOrders(allOrders);
+    } catch (error) {
+      allOrders = getDemoOrders();
+      renderOrders(allOrders);
+    }
+  }
+
+  function filterByStatus(status, btn) {
+    document.querySelectorAll('[onclick^="filterByStatus"]').forEach(b => {
+      b.className = 'btn btn-sm btn-outline';
+    });
+    btn.className = 'btn btn-sm btn-primary';
+
+    const filtered = status === 'All' ? allOrders : allOrders.filter(o => o.status === status);
+    renderOrders(filtered);
+  }
+
+  function renderOrders(orders) {
+    const container = document.getElementById('orders-container');
+
+    if (!orders || orders.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3 class="empty-title">No Orders Found</h3>
+          <p class="empty-desc">Start shopping to place your first order!</p>
+          <a href="/products.html" class="btn btn-primary btn-lg">🛍️ Shop Now</a>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = orders.map(order => `
+      <div class="glass-card" style="padding:1.5rem;margin-bottom:1.25rem;" data-aos="fade-up">
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <span style="font-family:monospace;font-size:0.8rem;color:var(--text-tertiary);">#${order._id.slice(-8).toUpperCase()}</span>
+              <span class="order-status-badge status-${order.status.toLowerCase()}">${order.status}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-tertiary);margin-top:4px;">
+              Placed on ${SS.formatDate(order.createdAt)}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.25rem;font-weight:900;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+              ${SS.formatPrice(order.totalAmount)}
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-tertiary);">${order.items.length} item${order.items.length > 1 ? 's' : ''}</div>
+          </div>
+        </div>
+
+        <!-- Items Preview -->
+        <div style="display:flex;gap:0.75rem;margin-bottom:1.25rem;overflow-x:auto;padding-bottom:4px;">
+          ${order.items.slice(0, 5).map(item => `
+            <div style="flex-shrink:0;text-align:center;">
+              <img src="${item.image}" alt="${item.name}"
+                   style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);"
+                   onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=64'">
+              <div style="font-size:0.6rem;color:var(--text-tertiary);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;">
+                ${item.name}
+              </div>
+            </div>
+          `).join('')}
+          ${order.items.length > 5 ? `<div style="flex-shrink:0;width:64px;height:64px;background:var(--bg-glass);border:1px solid var(--border-color);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.875rem;color:var(--text-tertiary);">+${order.items.length - 5}</div>` : ''}
+        </div>
+
+        <!-- Status Timeline -->
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex;align-items:center;">
+            ${['Processing', 'Packed', 'Shipped', 'Delivered'].map((status, i) => {
+              const statuses = ['Processing', 'Packed', 'Shipped', 'Delivered'];
+              const currentIdx = statuses.indexOf(order.status === 'Cancelled' ? '' : order.status);
+              const isCompleted = i <= currentIdx;
+              const isActive = i === currentIdx;
+              return `
+                <div style="flex:1;display:flex;align-items:center;">
+                  <div style="text-align:center;${i > 0 ? '' : ''}">
+                    <div style="width:24px;height:24px;border-radius:50%;${isCompleted ? 'background:var(--gradient-primary)' : 'background:var(--bg-glass);border:2px solid var(--border-color)'};display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:0.65rem;color:${isCompleted ? 'white' : 'var(--text-tertiary)'};">
+                      ${isCompleted ? '✓' : (i + 1)}
+                    </div>
+                    <div style="font-size:0.6rem;margin-top:4px;color:${isActive ? 'var(--accent-primary)' : 'var(--text-tertiary)'};">${status}</div>
+                  </div>
+                  ${i < 3 ? `<div style="flex:1;height:2px;background:${i < currentIdx ? 'var(--gradient-primary)' : 'var(--border-color)'};margin:0 4px;"></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="viewOrderDetails('${order._id}')">
+            View Details
+          </button>
+          ${order.status === 'Processing' ? `
+            <button class="btn btn-sm" style="background:rgba(239,68,68,0.1);color:var(--accent-red);border:1px solid rgba(239,68,68,0.3);" onclick="cancelOrder('${order._id}')">
+              Cancel Order
+            </button>
+          ` : ''}
+          ${order.status === 'Delivered' ? `
+            <a href="/product-detail.html?id=${order.items[0]?.product}" class="btn btn-outline btn-sm">
+              Reorder
+            </a>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function viewOrderDetails(orderId) {
+    const order = allOrders.find(o => o._id === orderId);
+    if (!order) return;
+
+    document.getElementById('order-modal-content').innerHTML = `
+      <div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+          <span style="font-family:monospace;font-size:0.875rem;color:var(--text-tertiary);">Order: #${order._id.slice(-8).toUpperCase()}</span>
+          <span class="order-status-badge status-${order.status.toLowerCase()}">${order.status}</span>
+        </div>
+
+        <h4 style="font-weight:700;margin-bottom:1rem;">📦 Items</h4>
+        ${order.items.map(item => `
+          <div style="display:flex;gap:1rem;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border-color);">
+            <img src="${item.image}" alt="${item.name}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;"
+                 onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=64'">
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:0.875rem;">${item.name}</div>
+              <div style="font-size:0.75rem;color:var(--text-tertiary);">Qty: ${item.quantity} × ${SS.formatPrice(item.price)}</div>
+            </div>
+            <div style="font-weight:700;">${SS.formatPrice(item.price * item.quantity)}</div>
+          </div>
+        `).join('')}
+
+        <div style="margin-top:1.5rem;">
+          <h4 style="font-weight:700;margin-bottom:1rem;">💰 Price Breakdown</h4>
+          <div class="summary-row"><span class="summary-label">Items Total</span><span>${SS.formatPrice(order.itemsPrice)}</span></div>
+          <div class="summary-row"><span class="summary-label">GST</span><span>${SS.formatPrice(order.taxPrice)}</span></div>
+          <div class="summary-row"><span class="summary-label">Shipping</span><span style="color:var(--accent-green);">${order.shippingPrice === 0 ? 'FREE' : SS.formatPrice(order.shippingPrice)}</span></div>
+          <div class="summary-row" style="font-weight:800;font-size:1.1rem;border-top:2px solid var(--border-accent);padding-top:1rem;margin-top:0.5rem;">
+            <span>Total</span><span style="background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${SS.formatPrice(order.totalAmount)}</span>
+          </div>
+        </div>
+
+        ${order.shippingAddress ? `
+          <div style="margin-top:1.5rem;">
+            <h4 style="font-weight:700;margin-bottom:1rem;">📍 Delivery Address</h4>
+            <div style="background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1rem;font-size:0.875rem;color:var(--text-secondary);line-height:1.8;">
+              ${order.shippingAddress.fullName}<br>
+              ${order.shippingAddress.address}<br>
+              ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pincode}<br>
+              📞 ${order.shippingAddress.phone}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    document.getElementById('order-modal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('order-modal').classList.remove('show');
+  }
+
+  async function cancelOrder(orderId) {
+    if (!confirm('Are you sure you want to cancel this order?')) return;
+    SS.Toast.info('Cancellation request sent. Our team will process it shortly.');
+  }
+
+  function getDemoOrders() {
+    return [
+      {
+        _id: 'ord' + Date.now(),
+        createdAt: new Date().toISOString(),
+        status: 'Processing',
+        totalAmount: 249999,
+        itemsPrice: 249999,
+        taxPrice: 44999,
+        shippingPrice: 0,
+        items: [{ product: 'd1', name: 'MacBook Pro 16" M3 Max', image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=64', price: 249999, quantity: 1 }],
+        shippingAddress: { fullName: 'John Doe', address: '123 Main St', city: 'Mumbai', state: 'Maharashtra', pincode: '400001', phone: '9876543210' },
+      },
+      {
+        _id: 'ord' + (Date.now() + 1),
+        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+        status: 'Delivered',
+        totalAmount: 24999,
+        itemsPrice: 24999,
+        taxPrice: 4499,
+        shippingPrice: 0,
+        items: [{ product: 'd3', name: 'Sony WH-1000XM5 Headphones', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=64', price: 24999, quantity: 1 }],
+        shippingAddress: { fullName: 'John Doe', address: '123 Main St', city: 'Mumbai', state: 'Maharashtra', pincode: '400001', phone: '9876543210' },
+      },
+    ];
+  }
+
+  // Close modal on overlay click
+  document.getElementById('order-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'order-modal') closeModal();
+  });
+
+  loadOrders();
+</script>
+</body>
+</html>

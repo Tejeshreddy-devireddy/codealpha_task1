@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ShopSphere AI - Premium e-commerce platform with AI-powered shopping experience. Discover Electronics, Fashion, Books, and more.">
+  <meta name="keywords" content="shopsphere, ecommerce, online shopping, electronics, fashion, AI shopping">
+  <meta property="og:title" content="ShopSphere AI - The Future of Shopping">
+  <meta property="og:description" content="Experience premium shopping with AI-powered recommendations">
+  <title>ShopSphere AI - The Future of Shopping</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+  <!-- Animation Engine: loaded first to intercept preloader -->
+  <script src="/js/animations.js" defer></script>
+</head>
+<body>
+
+<!-- ==============================
+   Preloader
+   ============================== -->
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+    <div class="preloader-text">Loading...</div>
+  </div>
+</div>
+
+<!-- ==============================
+   Navigation
+   ============================== -->
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+    <a href="/products.html?category=Electronics" class="nav-link">Electronics</a>
+    <a href="/products.html?category=Fashion" class="nav-link">Fashion</a>
+    <a href="/products.html?category=Books" class="nav-link">Books</a>
+  </div>
+
+  <div class="nav-actions">
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="theme-toggle" title="Toggle Theme">
+      <div class="theme-toggle-knob"></div>
+    </div>
+
+    <!-- Search -->
+    <a href="/products.html" class="nav-icon-btn" title="Search">
+      🔍
+    </a>
+
+    <!-- Wishlist -->
+    <a href="/dashboard.html#wishlist" class="nav-icon-btn" title="Wishlist">
+      🤍
+    </a>
+
+    <!-- Cart -->
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn" title="Shopping Cart">
+      🛒
+      <span class="cart-badge" style="display:none">0</span>
+    </a>
+
+    <!-- Auth -->
+    <div id="nav-auth">
+      <a href="/login.html" class="btn btn-primary btn-sm">Sign In</a>
+    </div>
+
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn" title="Dashboard">
+        👤 <span id="nav-user-name" style="font-size:0.75rem;margin-left:4px;"></span>
+      </a>
+      <a href="#" class="nav-icon-btn" id="logout-btn" title="Logout">🚪</a>
+    </div>
+
+    <!-- Admin -->
+    <a id="nav-admin" href="/admin.html" class="btn btn-sm" style="background:rgba(99,102,241,0.2);color:#6366f1;display:none">
+      Admin
+    </a>
+
+    <button class="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Navigation -->
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+  <a href="/dashboard.html" class="mobile-nav-link">Account</a>
+  <a href="/login.html" class="mobile-nav-link">Sign In</a>
+</div>
+
+<!-- ==============================
+   Hero Section
+   ============================== -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="hero-gradient"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-eyebrow" data-aos="fade-down">
+        <span>✨</span> AI-Powered Shopping Experience
+      </div>
+      <h1 class="hero-title" data-aos="fade-up" data-aos-delay="100">
+        The Future of<br>
+        <span class="gradient-text">Shopping</span><br>
+        is Here
+      </h1>
+      <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
+        Discover premium products curated by AI. From cutting-edge electronics to timeless fashion — all at unbeatable prices.
+      </p>
+      <div class="hero-cta" data-aos="fade-up" data-aos-delay="300">
+        <a href="/products.html" class="btn btn-primary btn-lg magnetic-btn">
+          🛍️ Shop Now
+        </a>
+        <a href="#featured" class="btn btn-secondary btn-lg">
+          Explore Collection →
+        </a>
+      </div>
+
+      <div class="hero-stats" data-aos="fade-up" data-aos-delay="400">
+        <div class="hero-stat">
+          <div class="hero-stat-number"><span data-count="50000">0</span>+</div>
+          <div class="hero-stat-label">Happy Customers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-number"><span data-count="10000">0</span>+</div>
+          <div class="hero-stat-label">Premium Products</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-number"><span data-count="99">0</span>%</div>
+          <div class="hero-stat-label">Satisfaction Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-product-showcase">
+        <img
+          src="https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600"
+          alt="Premium Products"
+          class="hero-main-image"
+          onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=600'"
+        >
+        <div class="floating-card floating-card-1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.5rem;">📦</span>
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;">Free Delivery</div>
+              <div style="font-size:0.65rem;color:var(--text-tertiary);">On orders above ₹999</div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-card floating-card-2">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.5rem;">⭐</span>
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;">4.9/5 Rating</div>
+              <div style="font-size:0.65rem;color:var(--text-tertiary);">50K+ Reviews</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Categories Section
+   ============================== -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Browse By Category</span>
+      <h2 class="section-title">Find What You <span class="gradient-text">Love</span></h2>
+      <p class="section-subtitle">Explore thousands of products across all categories</p>
+    </div>
+
+    <div class="categories-grid">
+      <div class="category-card" onclick="window.location.href='/products.html?category=Electronics'" data-aos="fade-up" data-aos-delay="0">
+        <span class="category-icon">💻</span>
+        <div class="category-name">Electronics</div>
+        <div class="category-count">2,400+ Products</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='/products.html?category=Fashion'" data-aos="fade-up" data-aos-delay="100">
+        <span class="category-icon">👗</span>
+        <div class="category-name">Fashion</div>
+        <div class="category-count">1,800+ Products</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='/products.html?category=Books'" data-aos="fade-up" data-aos-delay="200">
+        <span class="category-icon">📚</span>
+        <div class="category-name">Books</div>
+        <div class="category-count">5,000+ Products</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='/products.html?category=Accessories'" data-aos="fade-up" data-aos-delay="300">
+        <span class="category-icon">⌚</span>
+        <div class="category-name">Accessories</div>
+        <div class="category-count">1,200+ Products</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='/products.html?category=Home+%26+Living'" data-aos="fade-up" data-aos-delay="400">
+        <span class="category-icon">🏠</span>
+        <div class="category-name">Home & Living</div>
+        <div class="category-count">3,100+ Products</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Featured Products Section
+   ============================== -->
+<section class="section" id="featured" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Handpicked For You</span>
+      <h2 class="section-title">Featured <span class="gradient-text">Products</span></h2>
+      <p class="section-subtitle">Curated by our AI for the best shopping experience</p>
+    </div>
+
+    <div id="featured-products" class="products-grid">
+      <!-- Products loaded via JS -->
+    </div>
+
+    <div style="text-align:center; margin-top: 3rem;" data-aos="fade-up">
+      <a href="/products.html" class="btn btn-secondary btn-lg">
+        View All Products →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Why Choose Us
+   ============================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Why ShopSphere AI</span>
+      <h2 class="section-title">Built for the <span class="gradient-text">Modern Shopper</span></h2>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="feature-icon">🚀</div>
+        <h3 class="feature-title">Lightning Fast Delivery</h3>
+        <p class="feature-desc">Get your orders delivered within 24-48 hours. Free shipping on orders above ₹999. Real-time tracking.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-icon">🔒</div>
+        <h3 class="feature-title">Bank-Level Security</h3>
+        <p class="feature-desc">256-bit SSL encryption, JWT authentication, and secure payment processing keep your data safe.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-icon">↩️</div>
+        <h3 class="feature-title">Hassle-Free Returns</h3>
+        <p class="feature-desc">30-day no-questions-asked return policy. Full refund guarantee on all products.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-icon">🤖</div>
+        <h3 class="feature-title">AI Recommendations</h3>
+        <p class="feature-desc">Our AI learns your preferences and curates personalized product recommendations just for you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Trending / Hot Deals Section
+   ============================== -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Hot Right Now</span>
+      <h2 class="section-title">Trending <span class="gradient-text">Deals</span></h2>
+    </div>
+    <div id="trending-products" class="products-grid">
+      <!-- Loaded via JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Testimonials Section
+   ============================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Customer Love</span>
+      <h2 class="section-title">What Our <span class="gradient-text">Customers Say</span></h2>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">ShopSphere AI completely transformed my shopping experience. The AI recommendations are spot-on, and delivery was incredibly fast. Absolutely love it!</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/100?img=1" alt="Priya Sharma" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">Priya Sharma</div>
+            <div class="testimonial-role">Software Engineer, Bangalore</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Best e-commerce platform I've used. The UI is stunning, products are authentic, and customer service is exceptional. Highly recommend!</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/100?img=8" alt="Rahul Verma" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">Rahul Verma</div>
+            <div class="testimonial-role">Product Manager, Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The prices are unbeatable and the product quality is premium. I've been shopping here for 6 months and never been disappointed!</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/100?img=5" alt="Ananya Patel" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">Ananya Patel</div>
+            <div class="testimonial-role">UX Designer, Delhi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Newsletter Section
+   ============================== -->
+<section class="section" style="padding-bottom: 4rem;">
+  <div class="newsletter-section" data-aos="zoom-in">
+    <div class="section-label" style="margin-bottom: 1rem;">Stay Updated</div>
+    <h2 class="section-title">Get Exclusive <span class="gradient-text">Deals & Offers</span></h2>
+    <p class="section-subtitle">Subscribe to our newsletter and get 10% off your first order.</p>
+    <div class="newsletter-input-group">
+      <input type="email" class="newsletter-input" id="newsletter-email" placeholder="Enter your email address">
+      <button class="btn btn-primary" onclick="subscribeNewsletter()">Subscribe 🎁</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+   Footer
+   ============================== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">ShopSphere AI</div>
+      <p class="footer-desc">The future of e-commerce powered by AI. Discover premium products, get personalized recommendations, and enjoy a world-class shopping experience.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">yt</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-title">Shop</h4>
+      <div class="footer-links">
+        <a href="/products.html?category=Electronics" class="footer-link">Electronics</a>
+        <a href="/products.html?category=Fashion" class="footer-link">Fashion</a>
+        <a href="/products.html?category=Books" class="footer-link">Books</a>
+        <a href="/products.html?category=Accessories" class="footer-link">Accessories</a>
+        <a href="/products.html?category=Home+%26+Living" class="footer-link">Home & Living</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-title">Account</h4>
+      <div class="footer-links">
+        <a href="/login.html" class="footer-link">Sign In</a>
+        <a href="/register.html" class="footer-link">Register</a>
+        <a href="/dashboard.html" class="footer-link">Dashboard</a>
+        <a href="/orders.html" class="footer-link">My Orders</a>
+        <a href="/dashboard.html#wishlist" class="footer-link">Wishlist</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-title">Support</h4>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Help Center</a>
+        <a href="#" class="footer-link">Shipping Info</a>
+        <a href="#" class="footer-link">Returns</a>
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 ShopSphere AI. All rights reserved. Built with ❤️</p>
+    <div style="display:flex;gap:1rem;font-size:0.75rem;color:var(--text-tertiary);">
+      <span>🔒 SSL Secured</span>
+      <span>🚀 Fast Delivery</span>
+      <span>↩️ Easy Returns</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+  // ==============================
+  // Home Page Logic
+  // ==============================
+  async function loadFeaturedProducts() {
+    const container = document.getElementById('featured-products');
+    container.innerHTML = SS.createSkeletonCards(4);
+
+    try {
+      const data = await SS.api.get('/products?featured=true&limit=8');
+      container.innerHTML = data.products.map(p => SS.createProductCard(p)).join('');
+    } catch (error) {
+      // Fallback to demo products on error
+      container.innerHTML = getDemoProducts().map(p => SS.createProductCard(p)).join('');
+    }
+  }
+
+  async function loadTrendingProducts() {
+    const container = document.getElementById('trending-products');
+    container.innerHTML = SS.createSkeletonCards(4);
+
+    try {
+      const data = await SS.api.get('/products?sort=popular&limit=4');
+      container.innerHTML = data.products.map(p => SS.createProductCard(p)).join('');
+    } catch (error) {
+      const demo = getDemoProducts().slice(4, 8);
+      container.innerHTML = demo.map(p => SS.createProductCard(p)).join('');
+    }
+  }
+
+  function getDemoProducts() {
+    return [
+      {
+        _id: 'demo1',
+        name: 'MacBook Pro 16" M3 Max',
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400',
+        price: 249999,
+        originalPrice: 279999,
+        discount: 11,
+        rating: 4.9,
+        numReviews: 128,
+        badge: 'Hot',
+        stock: 15,
+      },
+      {
+        _id: 'demo2',
+        name: 'iPhone 15 Pro Max',
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400',
+        price: 134900,
+        originalPrice: 149900,
+        discount: 10,
+        rating: 4.8,
+        numReviews: 256,
+        badge: 'New',
+        stock: 32,
+      },
+      {
+        _id: 'demo3',
+        name: 'Sony WH-1000XM5',
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+        price: 24999,
+        originalPrice: 34999,
+        discount: 29,
+        rating: 4.7,
+        numReviews: 445,
+        badge: 'Sale',
+        stock: 50,
+      },
+      {
+        _id: 'demo4',
+        name: 'Apple Watch Ultra 2',
+        category: 'Accessories',
+        image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400',
+        price: 89900,
+        originalPrice: 99900,
+        discount: 10,
+        rating: 4.8,
+        numReviews: 89,
+        badge: 'Hot',
+        stock: 20,
+      },
+      {
+        _id: 'demo5',
+        name: 'Nike Air Jordan 4 Retro',
+        category: 'Fashion',
+        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',
+        price: 14999,
+        originalPrice: 17999,
+        discount: 17,
+        rating: 4.7,
+        numReviews: 312,
+        badge: 'Hot',
+        stock: 45,
+      },
+      {
+        _id: 'demo6',
+        name: 'The Psychology of Money',
+        category: 'Books',
+        image: 'https://images.unsplash.com/photo-1592496431122-2349e0fbc666?w=400',
+        price: 499,
+        originalPrice: 699,
+        discount: 29,
+        rating: 4.9,
+        numReviews: 2456,
+        badge: 'Hot',
+        stock: 200,
+      },
+      {
+        _id: 'demo7',
+        name: 'DJI Mini 4 Pro Drone',
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=400',
+        price: 74999,
+        originalPrice: 84999,
+        discount: 12,
+        rating: 4.8,
+        numReviews: 134,
+        badge: 'New',
+        stock: 12,
+      },
+      {
+        _id: 'demo8',
+        name: 'iPad Pro 12.9" M2',
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400',
+        price: 109900,
+        originalPrice: 124900,
+        discount: 12,
+        rating: 4.8,
+        numReviews: 201,
+        badge: 'Hot',
+        stock: 25,
+      },
+    ];
+  }
+
+  function subscribeNewsletter() {
+    const email = document.getElementById('newsletter-email').value;
+    if (!email || !email.includes('@')) {
+      SS.Toast.warning('Please enter a valid email address');
+      return;
+    }
+    SS.Toast.success('🎉 Subscribed! Check your email for your 10% discount code.');
+    document.getElementById('newsletter-email').value = '';
+  }
+
+  // Load products on page load
+  loadFeaturedProducts();
+  loadTrendingProducts();
+</script>
+</body>
+</html>

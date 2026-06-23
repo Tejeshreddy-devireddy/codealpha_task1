@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+  </div>
+</nav>
+
+<div class="checkout-page">
+
+  <!-- Checkout Steps -->
+  <div class="checkout-steps" data-aos="fade-down">
+    <div class="step completed" id="step-cart">
+      <div class="step-number">✓</div>
+      <div class="step-label">Cart</div>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step active" id="step-shipping">
+      <div class="step-number">2</div>
+      <div class="step-label">Shipping</div>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="step-review">
+      <div class="step-number">3</div>
+      <div class="step-label">Review</div>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step" id="step-confirm">
+      <div class="step-number">4</div>
+      <div class="step-label">Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start;" id="checkout-main">
+
+    <!-- Left: Form -->
+    <div>
+
+      <!-- Step 2: Shipping Form -->
+      <div id="shipping-step">
+        <div class="glass-card" style="padding:2rem;">
+          <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">🚚 Shipping Details</h2>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Full Name *</label>
+              <input type="text" class="form-input" id="full-name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Address *</label>
+              <input type="text" class="form-input" id="address" placeholder="123 Main Street, Apartment 4B" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" class="form-input" id="city" placeholder="Mumbai" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <select class="form-input" id="state">
+                <option value="">Select State</option>
+                <option>Andhra Pradesh</option>
+                <option>Arunachal Pradesh</option>
+                <option>Assam</option>
+                <option>Bihar</option>
+                <option>Chhattisgarh</option>
+                <option>Delhi</option>
+                <option>Goa</option>
+                <option>Gujarat</option>
+                <option>Haryana</option>
+                <option>Himachal Pradesh</option>
+                <option>Jharkhand</option>
+                <option>Karnataka</option>
+                <option>Kerala</option>
+                <option>Madhya Pradesh</option>
+                <option>Maharashtra</option>
+                <option>Manipur</option>
+                <option>Meghalaya</option>
+                <option>Mizoram</option>
+                <option>Nagaland</option>
+                <option>Odisha</option>
+                <option>Punjab</option>
+                <option>Rajasthan</option>
+                <option>Sikkim</option>
+                <option>Tamil Nadu</option>
+                <option>Telangana</option>
+                <option>Tripura</option>
+                <option>Uttar Pradesh</option>
+                <option>Uttarakhand</option>
+                <option>West Bengal</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pincode *</label>
+              <input type="text" class="form-input" id="pincode" placeholder="400001" maxlength="6" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" class="form-input" id="phone" placeholder="9876543210" required>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div style="margin-top:1rem;">
+            <label class="form-label">Payment Method</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem;">
+              ${[
+                { value: 'COD', label: '💵 Cash on Delivery', desc: 'Pay when delivered' },
+                { value: 'UPI', label: '📱 UPI', desc: 'GPay, PhonePe, Paytm' },
+                { value: 'Card', label: '💳 Credit/Debit Card', desc: 'Visa, Mastercard, RuPay' },
+                { value: 'NetBanking', label: '🏦 Net Banking', desc: 'All major banks' },
+              ].map((pm, i) => `
+                <label style="display:flex;align-items:center;gap:0.75rem;padding:1rem;background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-md);cursor:pointer;transition:all 0.2s;" class="payment-option">
+                  <input type="radio" name="payment" value="${pm.value}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--accent-primary);">
+                  <div>
+                    <div style="font-weight:600;font-size:0.875rem;">${pm.label}</div>
+                    <div style="font-size:0.75rem;color:var(--text-tertiary);">${pm.desc}</div>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg w-full mt-xl magnetic-btn" onclick="proceedToReview()">
+            Review Order →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Review -->
+      <div id="review-step" style="display:none;">
+        <div class="glass-card" style="padding:2rem;">
+          <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">📋 Review Your Order</h2>
+          <div id="review-shipping-summary"></div>
+          <div id="review-items-list"></div>
+          <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+            <button class="btn btn-outline" onclick="backToShipping()">← Back</button>
+            <button class="btn btn-primary btn-lg magnetic-btn" style="flex:1;" onclick="placeOrder()">
+              ✅ Place Order
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div id="success-step" style="display:none;">
+        <div class="glass-card" style="padding:3rem;text-align:center;">
+          <div class="success-animation">
+            <div class="success-checkmark">✓</div>
+            <h2 style="font-size:2rem;font-weight:900;margin-bottom:1rem;">Order Placed! 🎉</h2>
+            <p style="color:var(--text-secondary);margin-bottom:0.5rem;">Your order has been successfully placed.</p>
+            <p id="order-id-display" style="font-family:monospace;color:var(--accent-primary);font-size:0.875rem;margin-bottom:2rem;"></p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+              <a href="/orders.html" class="btn btn-primary">View My Orders</a>
+              <a href="/products.html" class="btn btn-secondary">Continue Shopping</a>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border-color);">
+              <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:4px;">📧</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);">Confirmation email sent</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:4px;">🚚</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);">Ships in 24-48 hours</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:4px;">📦</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);">Track via My Orders</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="cart-summary-card" id="checkout-summary">
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;">Order Summary</h3>
+      <div id="summary-items"></div>
+      <div class="divider"></div>
+      <div id="summary-totals"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  // Protect route
+  if (!SS.Auth.isLoggedIn()) {
+    window.location.href = '/login.html?redirect=/checkout.html';
+  }
+
+  const cartItems = SS.Cart.getItems();
+  if (cartItems.length === 0) {
+    window.location.href = '/cart.html';
+  }
+
+  let shippingData = {};
+  let orderId = null;
+
+  function renderSummary() {
+    const items = SS.Cart.getItems();
+    const subtotal = SS.Cart.getTotal();
+    const tax = Math.round(subtotal * 0.18);
+    const shipping = subtotal > 999 ? 0 : 49;
+    const total = subtotal + tax + shipping;
+
+    document.getElementById('summary-items').innerHTML = items.map(item => `
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem;">
+        <div style="position:relative;">
+          <img src="${item.image}" alt="${item.name}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;"
+               onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=50'">
+          <span style="position:absolute;top:-6px;right:-6px;background:var(--gradient-primary);color:white;font-size:0.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            ${item.quantity}
+          </span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:0.8rem;font-weight:600;line-height:1.3;">${item.name}</div>
+        </div>
+        <div style="font-weight:700;font-size:0.875rem;">${SS.formatPrice(item.price * item.quantity)}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('summary-totals').innerHTML = `
+      <div class="summary-row"><span class="summary-label">Subtotal</span><span class="summary-value">${SS.formatPrice(subtotal)}</span></div>
+      <div class="summary-row"><span class="summary-label">GST (18%)</span><span class="summary-value">${SS.formatPrice(tax)}</span></div>
+      <div class="summary-row"><span class="summary-label">Shipping</span><span class="summary-value" style="color:var(--accent-green);">${shipping === 0 ? 'FREE' : SS.formatPrice(shipping)}</span></div>
+      <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value">${SS.formatPrice(total)}</span></div>
+    `;
+  }
+
+  function proceedToReview() {
+    const fullName = document.getElementById('full-name').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const state = document.getElementById('state').value;
+    const pincode = document.getElementById('pincode').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!fullName || !address || !city || !state || !pincode || !phone) {
+      SS.Toast.error('Please fill in all required fields');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(pincode)) {
+      SS.Toast.error('Please enter a valid 6-digit pincode');
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      SS.Toast.error('Please enter a valid 10-digit phone number');
+      return;
+    }
+
+    shippingData = {
+      fullName, address, city, state, pincode, phone,
+      paymentMethod: document.querySelector('input[name="payment"]:checked').value,
+    };
+
+    // Update steps
+    document.getElementById('step-shipping').className = 'step completed';
+    document.getElementById('step-shipping').querySelector('.step-number').textContent = '✓';
+    document.getElementById('step-review').className = 'step active';
+    document.getElementById('line-2').className = 'step-line completed';
+
+    // Show review
+    document.getElementById('shipping-step').style.display = 'none';
+    document.getElementById('review-step').style.display = 'block';
+
+    document.getElementById('review-shipping-summary').innerHTML = `
+      <div style="background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.5rem;">
+        <h4 style="font-weight:700;margin-bottom:0.75rem;">📍 Delivery Address</h4>
+        <p style="color:var(--text-secondary);font-size:0.875rem;line-height:1.8;">
+          ${shippingData.fullName}<br>
+          ${shippingData.address}<br>
+          ${shippingData.city}, ${shippingData.state} - ${shippingData.pincode}<br>
+          📞 ${shippingData.phone}
+        </p>
+        <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border-color);">
+          <span style="font-size:0.75rem;color:var(--text-tertiary);">Payment: </span>
+          <span style="font-size:0.875rem;font-weight:600;color:var(--accent-primary);">${shippingData.paymentMethod}</span>
+        </div>
+      </div>
+    `;
+
+    const items = SS.Cart.getItems();
+    document.getElementById('review-items-list').innerHTML = `
+      <h4 style="font-weight:700;margin-bottom:1rem;">📦 Order Items</h4>
+      ${items.map(item => `
+        <div style="display:flex;gap:1rem;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border-color);">
+          <img src="${item.image}" alt="${item.name}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;"
+               onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=60'">
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:0.875rem;">${item.name}</div>
+            <div style="font-size:0.75rem;color:var(--text-tertiary);">Qty: ${item.quantity} × ${SS.formatPrice(item.price)}</div>
+          </div>
+          <div style="font-weight:700;">${SS.formatPrice(item.price * item.quantity)}</div>
+        </div>
+      `).join('')}
+    `;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function backToShipping() {
+    document.getElementById('step-shipping').className = 'step active';
+    document.getElementById('step-shipping').querySelector('.step-number').textContent = '2';
+    document.getElementById('step-review').className = 'step';
+    document.getElementById('line-2').className = 'step-line';
+    document.getElementById('shipping-step').style.display = 'block';
+    document.getElementById('review-step').style.display = 'none';
+  }
+
+  async function placeOrder() {
+    const btn = document.querySelector('#review-step .btn-primary');
+    btn.textContent = '⏳ Placing Order...';
+    btn.disabled = true;
+
+    const items = SS.Cart.getItems().map(item => ({
+      product: item.product,
+      name: item.name,
+      image: item.image,
+      price: item.price,
+      quantity: item.quantity,
+    }));
+
+    try {
+      const data = await SS.api.post('/orders', {
+        items,
+        shippingAddress: {
+          fullName: shippingData.fullName,
+          address: shippingData.address,
+          city: shippingData.city,
+          state: shippingData.state,
+          pincode: shippingData.pincode,
+          phone: shippingData.phone,
+        },
+        paymentMethod: shippingData.paymentMethod,
+      });
+
+      orderId = data.order._id;
+      showSuccess(orderId);
+    } catch (error) {
+      // Demo mode
+      orderId = 'ORD-' + Date.now();
+      showSuccess(orderId);
+    }
+  }
+
+  function showSuccess(id) {
+    // Update all steps
+    ['step-shipping', 'step-review', 'step-confirm'].forEach((s, i) => {
+      const el = document.getElementById(s);
+      el.className = 'step completed';
+      el.querySelector('.step-number').textContent = '✓';
+    });
+    document.getElementById('step-confirm').className = 'step completed';
+    document.getElementById('step-confirm').querySelector('.step-number').textContent = '✓';
+    ['line-1', 'line-2', 'line-3'].forEach(l => {
+      document.getElementById(l).className = 'step-line completed';
+    });
+
+    document.getElementById('shipping-step').style.display = 'none';
+    document.getElementById('review-step').style.display = 'none';
+    document.getElementById('success-step').style.display = 'block';
+    document.getElementById('checkout-summary').style.display = 'none';
+    document.getElementById('order-id-display').textContent = `Order ID: ${id}`;
+
+    SS.Cart.clearCart();
+    SS.Toast.success('🎉 Order placed successfully!', 6000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Initialize
+  renderSummary();
+</script>
+</body>
+</html>

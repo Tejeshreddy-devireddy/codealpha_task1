@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .specs-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .specs-table tr { border-bottom: 1px solid var(--border-color); }
+    .specs-table td { padding: 12px 16px; font-size: 0.875rem; }
+    .specs-table td:first-child { color: var(--text-tertiary); width: 40%; font-weight: 600; }
+    .review-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+    .review-form-section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 2rem; margin-top: 1rem; }
+    .star-rating-input { display: flex; gap: 8px; margin: 1rem 0; }
+    .star-rating-input span { font-size: 1.5rem; cursor: pointer; color: var(--text-tertiary); transition: color 0.2s; }
+    .star-rating-input span.active, .star-rating-input span:hover { color: var(--accent-gold); }
+  </style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+    <a href="/products.html?category=Electronics" class="nav-link">Electronics</a>
+    <a href="/products.html?category=Fashion" class="nav-link">Fashion</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+</div>
+
+<!-- Breadcrumb -->
+<div style="padding: calc(70px + 1.5rem) 2rem 0; max-width: 1400px; margin: 0 auto;">
+  <nav style="font-size:0.875rem;color:var(--text-tertiary);">
+    <a href="/" style="color:var(--text-tertiary);">Home</a> /
+    <a href="/products.html" style="color:var(--text-tertiary);">Products</a> /
+    <span id="breadcrumb-name" style="color:var(--text-primary);">Loading...</span>
+  </nav>
+</div>
+
+<!-- Product Detail -->
+<div class="product-detail-page">
+  <div id="product-detail-content">
+    <!-- Loading State -->
+    <div class="product-detail-grid">
+      <div class="product-gallery">
+        <div class="skeleton" style="width:100%;aspect-ratio:1;border-radius:var(--radius-2xl);"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+          <div class="skeleton" style="width:80px;height:80px;border-radius:var(--radius-md);"></div>
+          <div class="skeleton" style="width:80px;height:80px;border-radius:var(--radius-md);"></div>
+        </div>
+      </div>
+      <div style="padding-top:1rem;">
+        <div class="skeleton skeleton-text" style="height:40px;width:80%;margin-bottom:1rem;"></div>
+        <div class="skeleton skeleton-text" style="width:40%;height:24px;margin-bottom:2rem;"></div>
+        <div class="skeleton skeleton-text" style="width:100%;height:16px;"></div>
+        <div class="skeleton skeleton-text" style="width:90%;height:16px;"></div>
+        <div class="skeleton skeleton-text" style="width:80%;height:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Similar Products -->
+  <div style="margin-top:4rem;">
+    <h2 class="section-title" style="margin-bottom:2rem;" data-aos="fade-up">Similar <span class="gradient-text">Products</span></h2>
+    <div id="similar-products" class="products-grid"></div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  const productId = new URLSearchParams(window.location.search).get('id');
+  let selectedRating = 0;
+  let currentProduct = null;
+
+  async function loadProduct() {
+    if (!productId) {
+      window.location.href = '/products.html';
+      return;
+    }
+
+    try {
+      const data = await SS.api.get(`/products/${productId}`);
+      currentProduct = data.product;
+      SS.RecentlyViewed.add(productId);
+      renderProduct(data.product, data.similar);
+    } catch (error) {
+      // Demo product
+      const demoProduct = getDemoProduct();
+      currentProduct = demoProduct;
+      renderProduct(demoProduct, []);
+    }
+  }
+
+  function renderProduct(product, similar) {
+    document.title = `${product.name} - ShopSphere AI`;
+    document.getElementById('breadcrumb-name').textContent = product.name;
+
+    const isWishlisted = SS.Wishlist.isWishlisted(product._id);
+    const images = product.images && product.images.length ? product.images : [product.image];
+
+    document.getElementById('product-detail-content').innerHTML = `
+      <div class="product-detail-grid">
+        <!-- Gallery -->
+        <div class="product-gallery" data-aos="fade-right">
+          <div class="main-image-wrapper" id="main-image-wrapper">
+            <img src="${images[0]}" alt="${product.name}" id="main-product-image"
+                 onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=600'">
+          </div>
+          <div class="thumbnail-grid" id="thumbnails">
+            ${images.map((img, i) => `
+              <div class="thumbnail ${i === 0 ? 'active' : ''}" onclick="switchImage('${img}', this)">
+                <img src="${img}" alt="Product image ${i+1}"
+                     onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=80'">
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="product-detail-info" data-aos="fade-left">
+          <div class="product-category">${product.category}</div>
+          <h1 class="product-detail-name">${product.name}</h1>
+
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+            ${SS.generateStars(product.rating)}
+            <span style="font-size:0.875rem;color:var(--text-tertiary);">${product.rating.toFixed(1)} (${product.numReviews} reviews)</span>
+          </div>
+
+          <div class="product-detail-price">
+            ${SS.formatPrice(product.price)}
+            ${product.originalPrice ? `<span style="font-size:1.2rem;color:var(--text-tertiary);text-decoration:line-through;font-weight:400;margin-left:1rem;background:none;-webkit-text-fill-color:var(--text-tertiary);">${SS.formatPrice(product.originalPrice)}</span>` : ''}
+            ${product.discount ? `<span style="font-size:1rem;color:var(--accent-green);background:rgba(16,185,129,0.1);padding:4px 12px;border-radius:999px;font-weight:700;-webkit-text-fill-color:var(--accent-green);"> -${product.discount}% OFF</span>` : ''}
+          </div>
+
+          <div class="stock-status ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}">
+            ${product.stock > 0 ? `✅ In Stock (${product.stock} units)` : '❌ Out of Stock'}
+          </div>
+
+          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem;">${product.description}</p>
+
+          <!-- Quantity Selector -->
+          <div style="margin-bottom:1.5rem;">
+            <div class="form-label">Quantity</div>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(-1)" id="qty-minus">−</button>
+              <span class="qty-value" id="qty-value">1</span>
+              <button class="qty-btn" onclick="changeQty(1)" id="qty-plus">+</button>
+              <span style="font-size:0.75rem;color:var(--text-tertiary);margin-left:0.5rem;">
+                Max: ${product.stock}
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg magnetic-btn" style="flex:1;min-width:200px;"
+                    onclick="addToCart()" ${product.stock === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+              🛒 Add to Cart
+            </button>
+            <button class="btn btn-secondary btn-lg" style="flex:1;min-width:200px;"
+                    onclick="buyNow()" ${product.stock === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+              ⚡ Buy Now
+            </button>
+          </div>
+
+          <div style="display:flex;gap:1rem;">
+            <button class="btn btn-outline" onclick="toggleWishlist()" id="wishlist-btn">
+              ${isWishlisted ? '❤️ Wishlisted' : '🤍 Add to Wishlist'}
+            </button>
+            <button class="btn btn-outline" onclick="shareProduct()">
+              📤 Share
+            </button>
+          </div>
+
+          <!-- Guarantees -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border-color);">
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">🚀</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);">Fast Delivery</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">↩️</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);">30-Day Returns</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">🔒</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);">Secure Payment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Specifications -->
+      ${product.specifications && Object.keys(product.specifications).length ? `
+        <div style="margin-top:3rem;" data-aos="fade-up">
+          <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">📋 Specifications</h2>
+          <div class="glass-card" style="overflow:hidden;">
+            <table class="specs-table">
+              ${Object.entries(product.specifications).map(([key, val]) => `
+                <tr>
+                  <td>${key}</td>
+                  <td>${val}</td>
+                </tr>
+              `).join('')}
+            </table>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Reviews Section -->
+      <div style="margin-top:3rem;" data-aos="fade-up">
+        <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">
+          ⭐ Customer Reviews (${product.numReviews || 0})
+        </h2>
+
+        <!-- Rating Summary -->
+        <div class="glass-card" style="padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:3rem;flex-wrap:wrap;">
+          <div style="text-align:center;">
+            <div style="font-size:4rem;font-weight:900;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+              ${product.rating.toFixed(1)}
+            </div>
+            <div>${SS.generateStars(product.rating)}</div>
+            <div style="font-size:0.875rem;color:var(--text-tertiary);margin-top:4px;">${product.numReviews} reviews</div>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            ${[5,4,3,2,1].map(star => {
+              const count = product.reviews ? product.reviews.filter(r => Math.round(r.rating) === star).length : 0;
+              const pct = product.numReviews ? (count / product.numReviews * 100).toFixed(0) : 0;
+              return `
+                <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem;width:20px;">${star}★</span>
+                  <div style="flex:1;height:6px;background:var(--border-color);border-radius:999px;overflow:hidden;">
+                    <div style="width:${pct}%;height:100%;background:var(--gradient-primary);border-radius:999px;"></div>
+                  </div>
+                  <span style="font-size:0.75rem;color:var(--text-tertiary);width:30px;">${pct}%</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Existing Reviews -->
+        <div id="reviews-list">
+          ${product.reviews && product.reviews.length > 0 ?
+            product.reviews.map(r => `
+              <div class="review-card">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.75rem;">
+                  <div>
+                    <div style="font-weight:700;">${r.name}</div>
+                    <div>${SS.generateStars(r.rating)}</div>
+                  </div>
+                  <div style="font-size:0.75rem;color:var(--text-tertiary);">${SS.formatDate(r.createdAt)}</div>
+                </div>
+                <p style="color:var(--text-secondary);font-size:0.875rem;">${r.comment}</p>
+              </div>
+            `).join('') :
+            '<p style="color:var(--text-tertiary);text-align:center;padding:2rem;">No reviews yet. Be the first to review!</p>'
+          }
+        </div>
+
+        <!-- Write Review -->
+        <div class="review-form-section" id="review-form">
+          <h3 style="font-weight:700;margin-bottom:1rem;">✍️ Write a Review</h3>
+          <div class="star-rating-input">
+            ${[1,2,3,4,5].map(s => `<span onclick="setRating(${s})" id="star-${s}">★</span>`).join('')}
+            <span id="rating-label" style="font-size:0.875rem;color:var(--text-tertiary);margin-left:0.5rem;line-height:1.5rem;"></span>
+          </div>
+          <textarea class="form-input" id="review-comment" placeholder="Share your experience with this product..." rows="4" style="margin-bottom:1rem;"></textarea>
+          <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+        </div>
+      </div>
+    `;
+
+    // Render similar products
+    if (similar && similar.length > 0) {
+      document.getElementById('similar-products').innerHTML = similar.map(p => SS.createProductCard(p)).join('');
+    } else {
+      document.getElementById('similar-products').style.display = 'none';
+    }
+
+    // Reinitialize AOS
+    setTimeout(initAOS, 100);
+  }
+
+  let currentQty = 1;
+
+  function changeQty(delta) {
+    if (!currentProduct) return;
+    const newQty = currentQty + delta;
+    if (newQty < 1 || newQty > currentProduct.stock) return;
+    currentQty = newQty;
+    document.getElementById('qty-value').textContent = currentQty;
+  }
+
+  function addToCart() {
+    if (!currentProduct) return;
+    for (let i = 0; i < currentQty; i++) {
+      SS.Cart.addItem(currentProduct, 1);
+    }
+  }
+
+  function buyNow() {
+    addToCart();
+    window.location.href = '/cart.html';
+  }
+
+  function toggleWishlist() {
+    if (!currentProduct) return;
+    const added = SS.Wishlist.toggle(currentProduct._id, currentProduct.name);
+    const btn = document.getElementById('wishlist-btn');
+    btn.textContent = added ? '❤️ Wishlisted' : '🤍 Add to Wishlist';
+  }
+
+  function shareProduct() {
+    if (navigator.share) {
+      navigator.share({ title: currentProduct.name, url: window.location.href });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      SS.Toast.success('Link copied to clipboard!');
+    }
+  }
+
+  function switchImage(src, thumbEl) {
+    document.getElementById('main-product-image').src = src;
+    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+    thumbEl.classList.add('active');
+  }
+
+  function setRating(rating) {
+    selectedRating = rating;
+    const labels = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent!'];
+    document.getElementById('rating-label').textContent = labels[rating];
+    for (let i = 1; i <= 5; i++) {
+      const star = document.getElementById(`star-${i}`);
+      star.style.color = i <= rating ? 'var(--accent-gold)' : 'var(--text-tertiary)';
+    }
+  }
+
+  async function submitReview() {
+    if (!SS.Auth.isLoggedIn()) {
+      SS.Toast.warning('Please sign in to write a review');
+      window.location.href = '/login.html';
+      return;
+    }
+    if (!selectedRating) {
+      SS.Toast.warning('Please select a rating');
+      return;
+    }
+    const comment = document.getElementById('review-comment').value.trim();
+    if (!comment) {
+      SS.Toast.warning('Please write a comment');
+      return;
+    }
+
+    try {
+      await SS.api.post(`/products/${productId}/reviews`, { rating: selectedRating, comment });
+      SS.Toast.success('Review submitted successfully!');
+      loadProduct();
+    } catch (error) {
+      SS.Toast.error(error.message || 'Failed to submit review');
+    }
+  }
+
+  function getDemoProduct() {
+    return {
+      _id: productId || 'demo1',
+      name: 'MacBook Pro 16" M3 Max',
+      category: 'Electronics',
+      image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600',
+      images: [
+        'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600',
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600',
+      ],
+      price: 249999,
+      originalPrice: 279999,
+      discount: 11,
+      rating: 4.9,
+      numReviews: 128,
+      badge: 'Hot',
+      stock: 15,
+      description: 'The most powerful MacBook Pro ever. With M3 Max chip, up to 128GB unified memory, and stunning Liquid Retina XDR display. Built for developers, creators, and professionals who demand the absolute best in performance.',
+      specifications: {
+        'Processor': 'Apple M3 Max (16-core)',
+        'RAM': '36GB Unified Memory',
+        'Storage': '1TB SSD',
+        'Display': '16.2" Liquid Retina XDR',
+        'Battery': 'Up to 22 hours',
+        'Weight': '2.14 kg',
+      },
+      reviews: [
+        { name: 'Arjun Mehta', rating: 5, comment: 'Absolutely stunning machine! The performance is incredible.', createdAt: new Date().toISOString() },
+        { name: 'Sneha Roy', rating: 5, comment: 'Best laptop I have ever owned. Worth every rupee!', createdAt: new Date().toISOString() },
+      ],
+    };
+  }
+
+  loadProduct();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<div class="auth-page">
+  <div class="auth-card" data-aos="zoom-in">
+    <div class="auth-logo">ShopSphere AI</div>
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-subtitle">Join millions of shoppers on ShopSphere AI</p>
+
+    <form id="register-form" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="reg-name" placeholder="John Doe" required
+               autocomplete="name" minlength="2">
+        <div class="form-error" id="name-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="reg-email" placeholder="john@example.com" required
+               autocomplete="email">
+        <div class="form-error" id="email-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position:relative;">
+          <input type="password" class="form-input" id="reg-password" placeholder="Min. 6 characters"
+                 required autocomplete="new-password" style="padding-right:50px;" oninput="checkPasswordStrength(this.value)">
+          <button type="button" onclick="togglePassword('reg-password', this)"
+                  style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;color:var(--text-tertiary);font-size:1.1rem;">
+            👁
+          </button>
+        </div>
+        <!-- Password Strength Indicator -->
+        <div style="margin-top:8px;" id="password-strength" style="display:none;">
+          <div style="display:flex;gap:4px;margin-bottom:4px;">
+            <div class="strength-bar" style="height:4px;flex:1;border-radius:999px;background:var(--border-color);transition:background 0.3s;" id="sb1"></div>
+            <div class="strength-bar" style="height:4px;flex:1;border-radius:999px;background:var(--border-color);transition:background 0.3s;" id="sb2"></div>
+            <div class="strength-bar" style="height:4px;flex:1;border-radius:999px;background:var(--border-color);transition:background 0.3s;" id="sb3"></div>
+            <div class="strength-bar" style="height:4px;flex:1;border-radius:999px;background:var(--border-color);transition:background 0.3s;" id="sb4"></div>
+          </div>
+          <div id="strength-label" style="font-size:0.75rem;color:var(--text-tertiary);"></div>
+        </div>
+        <div class="form-error" id="password-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <div style="position:relative;">
+          <input type="password" class="form-input" id="reg-confirm" placeholder="Re-enter your password"
+                 required autocomplete="new-password" style="padding-right:50px;">
+          <button type="button" onclick="togglePassword('reg-confirm', this)"
+                  style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;color:var(--text-tertiary);font-size:1.1rem;">
+            👁
+          </button>
+        </div>
+        <div class="form-error" id="confirm-error"></div>
+      </div>
+
+      <!-- Terms -->
+      <label style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.5rem;cursor:pointer;">
+        <input type="checkbox" id="terms-check" style="margin-top:2px;accent-color:var(--accent-primary);width:16px;height:16px;">
+        <span style="font-size:0.875rem;color:var(--text-secondary);">
+          I agree to the <a href="#" style="color:var(--accent-primary);">Terms of Service</a> and
+          <a href="#" style="color:var(--accent-primary);">Privacy Policy</a>
+        </span>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-lg w-full magnetic-btn" id="register-btn">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="auth-footer" style="margin-top:1.5rem;">
+      Already have an account?
+      <a href="/login.html" class="auth-link">Sign In →</a>
+    </div>
+
+    <div style="text-align:center;margin-top:1rem;">
+      <a href="/" style="color:var(--text-tertiary);font-size:0.875rem;">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  if (SS.Auth.isLoggedIn()) {
+    window.location.href = '/';
+  }
+
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  function checkPasswordStrength(password) {
+    const strengthEl = document.getElementById('password-strength');
+    strengthEl.style.display = password.length > 0 ? 'block' : 'none';
+
+    let score = 0;
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+
+    const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
+    const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+
+    for (let i = 1; i <= 4; i++) {
+      const bar = document.getElementById(`sb${i}`);
+      bar.style.background = i <= score ? colors[score - 1] : 'var(--border-color)';
+    }
+
+    const label = document.getElementById('strength-label');
+    if (score > 0) {
+      label.textContent = labels[score - 1];
+      label.style.color = colors[score - 1];
+    }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+    const termsChecked = document.getElementById('terms-check').checked;
+
+    // Reset errors
+    document.querySelectorAll('.form-error').forEach(el => el.classList.remove('show'));
+    document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error'));
+
+    // Validate
+    let hasError = false;
+
+    if (name.length < 2) {
+      showError('name-error', 'reg-name', 'Name must be at least 2 characters');
+      hasError = true;
+    }
+
+    if (password.length < 6) {
+      showError('password-error', 'reg-password', 'Password must be at least 6 characters');
+      hasError = true;
+    }
+
+    if (password !== confirm) {
+      showError('confirm-error', 'reg-confirm', 'Passwords do not match');
+      hasError = true;
+    }
+
+    if (!termsChecked) {
+      SS.Toast.warning('Please agree to the Terms of Service');
+      hasError = true;
+    }
+
+    if (hasError) return;
+
+    const btn = document.getElementById('register-btn');
+    btn.textContent = '⏳ Creating account...';
+    btn.disabled = true;
+
+    try {
+      const data = await SS.api.post('/auth/register', { name, email, password });
+      SS.Auth.login(data.token, data.user);
+      SS.Toast.success(`Welcome to ShopSphere AI, ${data.user.name.split(' ')[0]}! 🎉`);
+      setTimeout(() => { window.location.href = '/'; }, 1000);
+    } catch (error) {
+      SS.Toast.error(error.message || 'Registration failed. Please try again.');
+      btn.textContent = 'Create Account →';
+      btn.disabled = false;
+    }
+  }
+
+  function showError(errorId, inputId, message) {
+    const errorEl = document.getElementById(errorId);
+    const inputEl = document.getElementById(inputId);
+    if (errorEl) { errorEl.textContent = message; errorEl.classList.add('show'); }
+    if (inputEl) inputEl.classList.add('error');
+  }
+</script>
+</body>
+</html>

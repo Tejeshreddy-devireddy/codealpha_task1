@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .admin-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      filter: blur(30px);
+    }
+    .admin-stat-card:hover { border-color: var(--border-accent); transform: translateY(-4px); }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { background: var(--bg-secondary); padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); border-bottom: 1px solid var(--border-color); }
+    .admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.875rem; }
+    .admin-table tr:hover td { background: var(--bg-glass); }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .product-form-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 2rem; overflow-y: auto; }
+    .product-form-modal.show { display: flex; }
+  </style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<!-- Admin Layout -->
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div style="text-align:center;padding-bottom:1.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border-color);">
+      <div style="font-size:1.25rem;font-weight:900;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        ShopSphere AI
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-tertiary);margin-top:4px;">Admin Dashboard</div>
+    </div>
+
+    <div id="admin-user-info" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius-md);margin-bottom:1.5rem;">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:0.875rem;" id="admin-avatar">A</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;" id="admin-name">Admin</div>
+        <div style="font-size:0.65rem;color:var(--accent-primary);">Administrator</div>
+      </div>
+    </div>
+
+    <a onclick="showPanel('overview')" class="admin-nav-item active" id="nav-overview">📊 Overview</a>
+    <a onclick="showPanel('products')" class="admin-nav-item" id="nav-products">📦 Products</a>
+    <a onclick="showPanel('orders')" class="admin-nav-item" id="nav-orders">🛒 Orders</a>
+    <a onclick="showPanel('users')" class="admin-nav-item" id="nav-users">👥 Users</a>
+
+    <div class="divider"></div>
+    <a href="/" class="admin-nav-item">🏠 View Store</a>
+    <a href="#" class="admin-nav-item" id="logout-btn" style="color:var(--accent-red);">🚪 Logout</a>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="admin-content">
+
+    <!-- ==============================
+         Overview Panel
+         ============================== -->
+    <div id="panel-overview" class="admin-panel active">
+      <div style="margin-bottom:2rem;">
+        <h1 style="font-size:2rem;font-weight:900;">📊 Dashboard Overview</h1>
+        <p style="color:var(--text-secondary);margin-top:4px;">Welcome back! Here's what's happening today.</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem;" id="stats-grid">
+        <div class="admin-stat-card" style="--glow: rgba(99,102,241,0.3);">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">📦</div>
+          <div style="font-size:2rem;font-weight:900;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="stat-products">0</div>
+          <div style="font-size:0.875rem;color:var(--text-secondary);">Total Products</div>
+          <div style="font-size:0.75rem;color:var(--accent-green);margin-top:4px;">↑ 12 new this week</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🛒</div>
+          <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#06b6d4,#0891b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="stat-orders">0</div>
+          <div style="font-size:0.875rem;color:var(--text-secondary);">Total Orders</div>
+          <div style="font-size:0.75rem;color:var(--accent-green);margin-top:4px;">↑ 8 new today</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">💰</div>
+          <div style="font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,#f59e0b,#d97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="stat-revenue">₹0</div>
+          <div style="font-size:0.875rem;color:var(--text-secondary);">Total Revenue</div>
+          <div style="font-size:0.75rem;color:var(--accent-green);margin-top:4px;">↑ 23% this month</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">👥</div>
+          <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#ec4899,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="stat-users">0</div>
+          <div style="font-size:0.875rem;color:var(--text-secondary);">Customers</div>
+          <div style="font-size:0.75rem;color:var(--accent-green);margin-top:4px;">↑ 34 new this week</div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);overflow:hidden;">
+        <div style="padding:1.5rem;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-weight:700;">Recent Orders</h3>
+          <button class="btn btn-outline btn-sm" onclick="showPanel('orders')">View All →</button>
+        </div>
+        <div id="recent-orders-table">
+          <table class="admin-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-orders-body">
+              <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-tertiary);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==============================
+         Products Panel
+         ============================== -->
+    <div id="panel-products" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+        <div>
+          <h1 style="font-size:2rem;font-weight:900;">📦 Products</h1>
+          <p style="color:var(--text-secondary);margin-top:4px;">Manage your product catalog</p>
+        </div>
+        <button class="btn btn-primary" onclick="openProductForm()">+ Add Product</button>
+      </div>
+
+      <!-- Search -->
+      <div style="margin-bottom:1.5rem;">
+        <input type="text" class="form-input" id="product-search" placeholder="🔍 Search products..."
+               oninput="filterProducts(this.value)" style="max-width:400px;">
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);overflow:hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Rating</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-table-body">
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-tertiary);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==============================
+         Orders Panel
+         ============================== -->
+    <div id="panel-orders" class="admin-panel">
+      <div style="margin-bottom:2rem;">
+        <h1 style="font-size:2rem;font-weight:900;">🛒 Orders Management</h1>
+        <p style="color:var(--text-secondary);margin-top:4px;">View and manage all customer orders</p>
+      </div>
+
+      <!-- Status Filter -->
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+        ${['All', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map((s, i) => `
+          <button class="btn btn-sm ${i === 0 ? 'btn-primary' : 'btn-outline'}" onclick="filterOrders('${s}', this)">${s}</button>
+        `).join('')}
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);overflow:hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-tertiary);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==============================
+         Users Panel
+         ============================== -->
+    <div id="panel-users" class="admin-panel">
+      <div style="margin-bottom:2rem;">
+        <h1 style="font-size:2rem;font-weight:900;">👥 Users Management</h1>
+        <p style="color:var(--text-secondary);margin-top:4px;">View and manage registered users</p>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);overflow:hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-tertiary);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Product Form Modal -->
+<div class="product-form-modal" id="product-form-modal">
+  <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-2xl);padding:2rem;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;" id="product-form-title">Add New Product</h2>
+      <button class="modal-close" onclick="closeProductForm()">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Product Name *</label>
+        <input type="text" class="form-input" id="pf-name" placeholder="Product Name" required>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Description *</label>
+        <textarea class="form-input" id="pf-description" placeholder="Product description..." rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-input" id="pf-category" required>
+          <option value="">Select Category</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Books</option>
+          <option>Accessories</option>
+          <option>Home & Living</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Badge</label>
+        <select class="form-input" id="pf-badge">
+          <option value="">No Badge</option>
+          <option>New</option>
+          <option>Hot</option>
+          <option>Sale</option>
+          <option>Limited</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (₹) *</label>
+        <input type="number" class="form-input" id="pf-price" placeholder="0" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Original Price (₹)</label>
+        <input type="number" class="form-input" id="pf-original-price" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stock *</label>
+        <input type="number" class="form-input" id="pf-stock" placeholder="0" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Discount (%)</label>
+        <input type="number" class="form-input" id="pf-discount" placeholder="0" min="0" max="100">
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Image URL *</label>
+        <input type="url" class="form-input" id="pf-image" placeholder="https://example.com/image.jpg" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Featured Product</label>
+        <select class="form-input" id="pf-featured">
+          <option value="false">No</option>
+          <option value="true">Yes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags (comma separated)</label>
+        <input type="text" class="form-input" id="pf-tags" placeholder="electronics, gadget, apple">
+      </div>
+    </div>
+
+    <input type="hidden" id="pf-product-id">
+
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveProduct()">
+        💾 Save Product
+      </button>
+      <button class="btn btn-outline" onclick="closeProductForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Order Status Modal -->
+<div class="modal-overlay" id="status-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Update Order Status</h3>
+      <button class="modal-close" onclick="document.getElementById('status-modal').classList.remove('show')">✕</button>
+    </div>
+    <div id="status-modal-content">
+      <input type="hidden" id="update-order-id">
+      <div class="form-group">
+        <label class="form-label">New Status</label>
+        <select class="form-input" id="new-status">
+          <option value="Processing">Processing</option>
+          <option value="Packed">Packed</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note (optional)</label>
+        <input type="text" class="form-input" id="status-note" placeholder="Status update note">
+      </div>
+      <button class="btn btn-primary w-full" onclick="updateOrderStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  // Admin guard
+  if (!SS.Auth.isLoggedIn()) {
+    window.location.href = '/login.html';
+  }
+
+  const user = SS.Auth.getUser();
+  if (user) {
+    document.getElementById('admin-name').textContent = user.name;
+    document.getElementById('admin-avatar').textContent = user.name ? user.name.charAt(0).toUpperCase() : 'A';
+  }
+
+  let allProducts = [];
+  let allOrders = [];
+  let allUsers = [];
+
+  function showPanel(panel) {
+    document.querySelectorAll('.admin-panel').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`panel-${panel}`).classList.add('active');
+    document.getElementById(`nav-${panel}`).classList.add('active');
+
+    if (panel === 'products') loadProducts();
+    if (panel === 'orders') loadAdminOrders();
+    if (panel === 'users') loadUsers();
+  }
+
+  // ==============================
+  // Analytics / Overview
+  // ==============================
+  async function loadAnalytics() {
+    try {
+      const [productsData, ordersData, usersData] = await Promise.allSettled([
+        SS.api.get('/products?limit=1'),
+        SS.api.get('/orders?limit=5'),
+        SS.api.get('/auth/users'),
+      ]);
+
+      if (productsData.status === 'fulfilled') {
+        animateStat('stat-products', productsData.value.total || 12);
+      }
+      if (ordersData.status === 'fulfilled') {
+        const orders = ordersData.value.orders || [];
+        animateStat('stat-orders', ordersData.value.total || orders.length);
+        renderRecentOrders(orders.slice(0, 5));
+      }
+      if (usersData.status === 'fulfilled') {
+        animateStat('stat-users', usersData.value.count || usersData.value.users?.length || 0);
+      }
+
+      // Revenue
+      document.getElementById('stat-revenue').textContent = SS.formatPrice(2450000);
+
+    } catch (error) {
+      // Demo stats
+      animateStat('stat-products', 12);
+      animateStat('stat-orders', 5);
+      animateStat('stat-users', 2);
+      document.getElementById('stat-revenue').textContent = SS.formatPrice(2450000);
+      renderRecentOrders(getDemoOrders());
+    }
+  }
+
+  function animateStat(elId, target) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    let count = 0;
+    const step = target / 30;
+    const timer = setInterval(() => {
+      count += step;
+      if (count >= target) { el.textContent = target; clearInterval(timer); }
+      else el.textContent = Math.floor(count);
+    }, 50);
+  }
+
+  function renderRecentOrders(orders) {
+    const tbody = document.getElementById('recent-orders-body');
+    if (!orders || orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No recent orders</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders.map(order => `
+      <tr>
+        <td style="font-family:monospace;font-size:0.75rem;">#${order._id.slice(-8).toUpperCase()}</td>
+        <td>${order.user?.name || 'Customer'}</td>
+        <td><strong>${SS.formatPrice(order.totalAmount)}</strong></td>
+        <td><span class="order-status-badge status-${order.status.toLowerCase()}">${order.status}</span></td>
+        <td style="color:var(--text-tertiary);">${SS.formatDate(order.createdAt)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ==============================
+  // Products Management
+  // ==============================
+  async function loadProducts() {
+    const tbody = document.getElementById('products-table-body');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;"><div class="preloader-spinner" style="width:30px;height:30px;border-width:2px;margin:0 auto;"></div></td></tr>';
+
+    try {
+      const data = await SS.api.get('/products?limit=50');
+      allProducts = data.products;
+      renderProductsTable(allProducts);
+    } catch (error) {
+      allProducts = getDemoProductsAdmin();
+      renderProductsTable(allProducts);
+    }
+  }
+
+  function renderProductsTable(products) {
+    const tbody = document.getElementById('products-table-body');
+
+    if (!products || products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No products found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <img src="${p.image}" alt="${p.name}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;"
+                 onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=48'">
+            <div>
+              <div style="font-weight:600;font-size:0.875rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</div>
+              <div style="font-size:0.7rem;color:var(--text-tertiary);">${p._id.slice(-8)}</div>
+            </div>
+          </div>
+        </td>
+        <td><span style="font-size:0.75rem;padding:2px 8px;background:rgba(99,102,241,0.1);color:var(--accent-primary);border-radius:999px;">${p.category}</span></td>
+        <td style="font-weight:700;">${SS.formatPrice(p.price)}</td>
+        <td>
+          <span style="color:${p.stock < 10 ? 'var(--accent-red)' : p.stock < 30 ? 'var(--accent-gold)' : 'var(--accent-green)'};">
+            ${p.stock < 10 ? '⚠️ ' : ''}${p.stock} units
+          </span>
+        </td>
+        <td>${SS.generateStars(p.rating || 0)} <span style="font-size:0.75rem;color:var(--text-tertiary);">${(p.rating || 0).toFixed(1)}</span></td>
+        <td>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-sm btn-secondary" onclick="editProduct('${p._id}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p._id}', '${p.name.replace(/'/g, "\\'")}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterProducts(query) {
+    const filtered = allProducts.filter(p =>
+      p.name.toLowerCase().includes(query.toLowerCase()) ||
+      p.category.toLowerCase().includes(query.toLowerCase())
+    );
+    renderProductsTable(filtered);
+  }
+
+  function openProductForm(product = null) {
+    document.getElementById('pf-product-id').value = '';
+    document.getElementById('pf-name').value = '';
+    document.getElementById('pf-description').value = '';
+    document.getElementById('pf-category').value = '';
+    document.getElementById('pf-badge').value = '';
+    document.getElementById('pf-price').value = '';
+    document.getElementById('pf-original-price').value = '';
+    document.getElementById('pf-stock').value = '';
+    document.getElementById('pf-discount').value = '';
+    document.getElementById('pf-image').value = '';
+    document.getElementById('pf-featured').value = 'false';
+    document.getElementById('pf-tags').value = '';
+    document.getElementById('product-form-title').textContent = 'Add New Product';
+
+    if (product) {
+      document.getElementById('product-form-title').textContent = 'Edit Product';
+      document.getElementById('pf-product-id').value = product._id;
+      document.getElementById('pf-name').value = product.name;
+      document.getElementById('pf-description').value = product.description;
+      document.getElementById('pf-category').value = product.category;
+      document.getElementById('pf-badge').value = product.badge || '';
+      document.getElementById('pf-price').value = product.price;
+      document.getElementById('pf-original-price').value = product.originalPrice || '';
+      document.getElementById('pf-stock').value = product.stock;
+      document.getElementById('pf-discount').value = product.discount || '';
+      document.getElementById('pf-image').value = product.image;
+      document.getElementById('pf-featured').value = product.featured ? 'true' : 'false';
+      document.getElementById('pf-tags').value = (product.tags || []).join(', ');
+    }
+
+    document.getElementById('product-form-modal').classList.add('show');
+  }
+
+  function closeProductForm() {
+    document.getElementById('product-form-modal').classList.remove('show');
+  }
+
+  function editProduct(productId) {
+    const product = allProducts.find(p => p._id === productId);
+    if (product) openProductForm(product);
+  }
+
+  async function saveProduct() {
+    const productId = document.getElementById('pf-product-id').value;
+    const productData = {
+      name: document.getElementById('pf-name').value,
+      description: document.getElementById('pf-description').value,
+      category: document.getElementById('pf-category').value,
+      badge: document.getElementById('pf-badge').value,
+      price: Number(document.getElementById('pf-price').value),
+      originalPrice: Number(document.getElementById('pf-original-price').value) || undefined,
+      stock: Number(document.getElementById('pf-stock').value),
+      discount: Number(document.getElementById('pf-discount').value) || 0,
+      image: document.getElementById('pf-image').value,
+      images: [document.getElementById('pf-image').value],
+      featured: document.getElementById('pf-featured').value === 'true',
+      tags: document.getElementById('pf-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+    };
+
+    if (!productData.name || !productData.category || !productData.price || !productData.image) {
+      SS.Toast.error('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      if (productId) {
+        await SS.api.put(`/products/${productId}`, productData);
+        SS.Toast.success('Product updated successfully!');
+      } else {
+        await SS.api.post('/products', productData);
+        SS.Toast.success('Product created successfully!');
+      }
+      closeProductForm();
+      loadProducts();
+    } catch (error) {
+      SS.Toast.error(error.message || 'Failed to save product');
+    }
+  }
+
+  async function deleteProduct(productId, productName) {
+    if (!confirm(`Delete "${productName}"? This action cannot be undone.`)) return;
+
+    try {
+      await SS.api.delete(`/products/${productId}`);
+      SS.Toast.success('Product deleted');
+      loadProducts();
+    } catch (error) {
+      SS.Toast.error('Failed to delete product');
+    }
+  }
+
+  // ==============================
+  // Orders Management
+  // ==============================
+  async function loadAdminOrders(status = '') {
+    const tbody = document.getElementById('orders-table-body');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;"><div class="preloader-spinner" style="width:30px;height:30px;border-width:2px;margin:0 auto;"></div></td></tr>';
+
+    try {
+      const endpoint = status && status !== 'All' ? `/orders?status=${status}&limit=50` : '/orders?limit=50';
+      const data = await SS.api.get(endpoint);
+      allOrders = data.orders;
+      renderOrdersTable(allOrders);
+    } catch (error) {
+      allOrders = getDemoOrders();
+      renderOrdersTable(allOrders);
+    }
+  }
+
+  function filterOrders(status, btn) {
+    document.querySelectorAll('[onclick^="filterOrders"]').forEach(b => {
+      b.className = 'btn btn-sm btn-outline';
+    });
+    btn.className = 'btn btn-sm btn-primary';
+    loadAdminOrders(status);
+  }
+
+  function renderOrdersTable(orders) {
+    const tbody = document.getElementById('orders-table-body');
+
+    if (!orders || orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No orders found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders.map(order => `
+      <tr>
+        <td style="font-family:monospace;font-size:0.75rem;">#${order._id.slice(-8).toUpperCase()}</td>
+        <td>${order.user?.name || order.user || 'Customer'}</td>
+        <td style="font-size:0.75rem;color:var(--text-tertiary);">${order.items?.length || 0} items</td>
+        <td style="font-weight:700;">${SS.formatPrice(order.totalAmount)}</td>
+        <td><span class="order-status-badge status-${order.status.toLowerCase()}">${order.status}</span></td>
+        <td style="color:var(--text-tertiary);font-size:0.75rem;">${SS.formatDate(order.createdAt)}</td>
+        <td>
+          <button class="btn btn-sm btn-secondary" onclick="openStatusModal('${order._id}', '${order.status}')">
+            Update Status
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function openStatusModal(orderId, currentStatus) {
+    document.getElementById('update-order-id').value = orderId;
+    document.getElementById('new-status').value = currentStatus;
+    document.getElementById('status-note').value = '';
+    document.getElementById('status-modal').classList.add('show');
+  }
+
+  async function updateOrderStatus() {
+    const orderId = document.getElementById('update-order-id').value;
+    const status = document.getElementById('new-status').value;
+    const note = document.getElementById('status-note').value;
+
+    try {
+      await SS.api.put(`/orders/${orderId}/status`, { status, note });
+      SS.Toast.success('Order status updated!');
+      document.getElementById('status-modal').classList.remove('show');
+      loadAdminOrders();
+    } catch (error) {
+      SS.Toast.error('Failed to update status');
+    }
+  }
+
+  // ==============================
+  // Users Management
+  // ==============================
+  async function loadUsers() {
+    const tbody = document.getElementById('users-table-body');
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;"><div class="preloader-spinner" style="width:30px;height:30px;border-width:2px;margin:0 auto;"></div></td></tr>';
+
+    try {
+      const data = await SS.api.get('/auth/users');
+      allUsers = data.users;
+      renderUsersTable(allUsers);
+    } catch (error) {
+      allUsers = getDemoUsers();
+      renderUsersTable(allUsers);
+    }
+  }
+
+  function renderUsersTable(users) {
+    const tbody = document.getElementById('users-table-body');
+
+    if (!users || users.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No users found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:0.875rem;">
+              ${u.name ? u.name.charAt(0).toUpperCase() : '?'}
+            </div>
+            <span style="font-weight:600;">${u.name}</span>
+          </div>
+        </td>
+        <td style="color:var(--text-secondary);">${u.email}</td>
+        <td>
+          <span style="font-size:0.75rem;padding:2px 10px;border-radius:999px;${u.role === 'admin' ? 'background:rgba(99,102,241,0.15);color:var(--accent-primary);' : 'background:rgba(16,185,129,0.1);color:var(--accent-green);'}">
+            ${u.role === 'admin' ? '👑 Admin' : '👤 User'}
+          </span>
+        </td>
+        <td style="color:var(--text-tertiary);font-size:0.75rem;">${SS.formatDate(u.createdAt)}</td>
+        <td>
+          ${u.role !== 'admin' ? `
+            <button class="btn btn-sm btn-danger" onclick="deleteUser('${u._id}', '${u.name.replace(/'/g, "\\'")}')">
+              🗑️ Delete
+            </button>
+          ` : '<span style="color:var(--text-tertiary);font-size:0.75rem;">Protected</span>'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function deleteUser(userId, userName) {
+    if (!confirm(`Delete user "${userName}"? This cannot be undone.`)) return;
+
+    try {
+      await SS.api.delete(`/auth/users/${userId}`);
+      SS.Toast.success('User deleted');
+      loadUsers();
+    } catch (error) {
+      SS.Toast.error('Failed to delete user');
+    }
+  }
+
+  // ==============================
+  // Demo Data
+  // ==============================
+  function getDemoOrders() {
+    return [
+      { _id: 'ord001abc', createdAt: new Date().toISOString(), status: 'Processing', totalAmount: 249999, items: [{name:'MacBook Pro'}], user: {name:'John Doe'} },
+      { _id: 'ord002def', createdAt: new Date(Date.now()-86400000).toISOString(), status: 'Shipped', totalAmount: 24999, items: [{name:'Sony Headphones'}], user: {name:'Jane Smith'} },
+      { _id: 'ord003ghi', createdAt: new Date(Date.now()-172800000).toISOString(), status: 'Delivered', totalAmount: 499, items: [{name:'Psychology of Money'}], user: {name:'Raj Patel'} },
+    ];
+  }
+
+  function getDemoProductsAdmin() {
+    return [
+      { _id: 'd1', name: 'MacBook Pro 16" M3 Max', category: 'Electronics', image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=48', price: 249999, stock: 15, rating: 4.9, badge: 'Hot', featured: true, description: 'The most powerful MacBook Pro ever.' },
+      { _id: 'd2', name: 'iPhone 15 Pro Max', category: 'Electronics', image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=48', price: 134900, stock: 32, rating: 4.8, badge: 'New', featured: true, description: 'Titanium design A17 Pro chip.' },
+      { _id: 'd3', name: 'Sony WH-1000XM5', category: 'Electronics', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=48', price: 24999, stock: 50, rating: 4.7, badge: 'Sale', featured: false, description: 'Best noise cancelling headphones.' },
+    ];
+  }
+
+  function getDemoUsers() {
+    return [
+      { _id: 'u1', name: 'Admin User', email: 'admin@shopsphere.ai', role: 'admin', createdAt: new Date().toISOString() },
+      { _id: 'u2', name: 'John Doe', email: 'john@example.com', role: 'user', createdAt: new Date().toISOString() },
+    ];
+  }
+
+  // Close modals on overlay click
+  document.getElementById('status-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'status-modal') document.getElementById('status-modal').classList.remove('show');
+  });
+
+  document.getElementById('product-form-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'product-form-modal') closeProductForm();
+  });
+
+  // Initialize
+  loadAnalytics();
+</script>
+</body>
+</html>

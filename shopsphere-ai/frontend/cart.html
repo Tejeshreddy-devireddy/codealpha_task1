@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+</div>
+
+<div class="cart-page">
+  <div style="margin-bottom:2rem;" data-aos="fade-up">
+    <h1 style="font-size:2rem;font-weight:900;margin-bottom:0.5rem;">
+      🛒 Shopping Cart
+    </h1>
+    <p style="color:var(--text-secondary);">Review your items before checkout</p>
+  </div>
+
+  <div class="cart-grid" id="cart-content">
+    <!-- Loaded dynamically -->
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  function renderCart() {
+    const items = SS.Cart.getItems();
+    const container = document.getElementById('cart-content');
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column:1/-1;" class="empty-state">
+          <div class="empty-icon">🛒</div>
+          <h3 class="empty-title">Your Cart is Empty</h3>
+          <p class="empty-desc">Looks like you haven't added anything yet. Start shopping!</p>
+          <a href="/products.html" class="btn btn-primary btn-lg">
+            🛍️ Start Shopping
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const subtotal = SS.Cart.getTotal();
+    const tax = Math.round(subtotal * 0.18);
+    const shipping = subtotal > 999 ? 0 : 49;
+    const total = subtotal + tax + shipping;
+
+    container.innerHTML = `
+      <!-- Cart Items -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+          <h2 style="font-weight:700;">${items.length} Item${items.length > 1 ? 's' : ''}</h2>
+          <button class="btn btn-outline btn-sm" onclick="clearCart()">🗑️ Clear All</button>
+        </div>
+
+        <div id="cart-items-list">
+          ${items.map(item => renderCartItem(item)).join('')}
+        </div>
+
+        <a href="/products.html" style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:1rem;color:var(--accent-primary);font-size:0.875rem;font-weight:600;">
+          ← Continue Shopping
+        </a>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="cart-summary-card">
+        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:1.5rem;">Order Summary</h3>
+
+        <div class="summary-row">
+          <span class="summary-label">Subtotal (${items.length} items)</span>
+          <span class="summary-value">${SS.formatPrice(subtotal)}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">GST (18%)</span>
+          <span class="summary-value">${SS.formatPrice(tax)}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Shipping</span>
+          <span class="summary-value" style="color:var(--accent-green);">
+            ${shipping === 0 ? 'FREE 🎉' : SS.formatPrice(shipping)}
+          </span>
+        </div>
+        ${shipping === 0 ? '' : `
+          <div style="background:rgba(99,102,241,0.1);border:1px solid var(--border-accent);border-radius:var(--radius-md);padding:0.75rem 1rem;margin:0.5rem 0;font-size:0.75rem;color:var(--accent-primary);">
+            💡 Add ${SS.formatPrice(999 - subtotal)} more for FREE shipping!
+          </div>
+        `}
+        <div class="summary-row summary-total" style="margin-top:0.5rem;padding-top:1rem;border-top:2px solid var(--border-accent);">
+          <span class="summary-label" style="font-size:1.1rem;font-weight:800;">Total</span>
+          <span class="summary-value" style="font-size:1.5rem;">${SS.formatPrice(total)}</span>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-full mt-lg magnetic-btn" onclick="proceedToCheckout()">
+          Proceed to Checkout →
+        </button>
+
+        <div style="text-align:center;margin-top:1rem;font-size:0.75rem;color:var(--text-tertiary);">
+          🔒 Secure Checkout · SSL Encrypted
+        </div>
+
+        <!-- Payment Methods -->
+        <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border-color);">
+          <p style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:0.75rem;">We Accept:</p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            ${['💳 Card', '📱 UPI', '🏦 Net Banking', '💵 COD'].map(p => `
+              <span style="font-size:0.7rem;padding:4px 8px;background:var(--bg-glass);border:1px solid var(--border-color);border-radius:4px;">${p}</span>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCartItem(item) {
+    return `
+      <div class="cart-item" id="item-${item.product}">
+        <img src="${item.image}" alt="${item.name}" class="cart-item-image"
+             onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=100'">
+        <div class="cart-item-info" style="flex:1;">
+          <div class="cart-item-category">${item.category || 'Product'}</div>
+          <h3 class="cart-item-name">${item.name}</h3>
+          <div class="cart-item-price">${SS.formatPrice(item.price)}</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty('${item.product}', ${item.quantity - 1})">−</button>
+            <span class="qty-value">${item.quantity}</span>
+            <button class="qty-btn" onclick="updateQty('${item.product}', ${item.quantity + 1})">+</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+          <div style="font-size:1.1rem;font-weight:800;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+            ${SS.formatPrice(item.price * item.quantity)}
+          </div>
+          <button class="btn btn-sm" onclick="removeItem('${item.product}')"
+                  style="background:rgba(239,68,68,0.1);color:var(--accent-red);border:1px solid rgba(239,68,68,0.3);">
+            🗑️ Remove
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateQty(productId, newQty) {
+    if (newQty <= 0) {
+      removeItem(productId);
+      return;
+    }
+    SS.Cart.updateQuantity(productId, newQty);
+    renderCart();
+  }
+
+  function removeItem(productId) {
+    const itemEl = document.getElementById(`item-${productId}`);
+    if (itemEl) {
+      itemEl.style.opacity = '0';
+      itemEl.style.transform = 'translateX(-100%)';
+      itemEl.style.transition = '0.3s ease';
+      setTimeout(() => {
+        SS.Cart.removeItem(productId);
+        renderCart();
+      }, 300);
+    } else {
+      SS.Cart.removeItem(productId);
+      renderCart();
+    }
+  }
+
+  function clearCart() {
+    if (confirm('Remove all items from cart?')) {
+      SS.Cart.clearCart();
+      renderCart();
+      SS.Toast.info('Cart cleared');
+    }
+  }
+
+  function proceedToCheckout() {
+    if (!SS.Auth.isLoggedIn()) {
+      SS.Toast.warning('Please sign in to checkout');
+      setTimeout(() => { window.location.href = '/login.html?redirect=/checkout.html'; }, 1000);
+      return;
+    }
+    window.location.href = '/checkout.html';
+  }
+
+  // Initialize
+  renderCart();
+</script>
+</body>
+</html>

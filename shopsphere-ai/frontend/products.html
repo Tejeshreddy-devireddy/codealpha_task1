@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse all products at ShopSphere AI - Electronics, Fashion, Books, Accessories and more">
+  <title>Products - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+    <a href="/products.html?category=Electronics" class="nav-link">Electronics</a>
+    <a href="/products.html?category=Fashion" class="nav-link">Fashion</a>
+    <a href="/products.html?category=Books" class="nav-link">Books</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name" style="font-size:0.75rem;margin-left:4px;"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+  <a href="/dashboard.html" class="mobile-nav-link">Account</a>
+</div>
+
+<!-- Products Layout -->
+<div class="products-layout">
+
+  <!-- Filter Sidebar -->
+  <aside class="filter-sidebar">
+    <div class="filter-title">🎛️ Filters</div>
+
+    <!-- Search -->
+    <div class="filter-group">
+      <div class="filter-group-title">Search</div>
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="search-input" placeholder="Search products...">
+        <button class="search-btn" onclick="applyFilters()">🔍</button>
+        <div class="suggestions-dropdown" id="suggestions-dropdown"></div>
+      </div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="filter-group">
+      <div class="filter-group-title">Category</div>
+      <label class="filter-option">
+        <input type="radio" name="category" value="" checked onchange="applyFilters()"> All Categories
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="category" value="Electronics" onchange="applyFilters()"> 💻 Electronics
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="category" value="Fashion" onchange="applyFilters()"> 👗 Fashion
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="category" value="Books" onchange="applyFilters()"> 📚 Books
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="category" value="Accessories" onchange="applyFilters()"> ⌚ Accessories
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="category" value="Home & Living" onchange="applyFilters()"> 🏠 Home & Living
+      </label>
+    </div>
+
+    <!-- Price Range -->
+    <div class="filter-group">
+      <div class="filter-group-title">Price Range</div>
+      <div class="price-range-inputs">
+        <input type="number" class="price-input" id="min-price" placeholder="Min ₹" min="0">
+        <span style="color:var(--text-tertiary)">—</span>
+        <input type="number" class="price-input" id="max-price" placeholder="Max ₹" min="0">
+      </div>
+      <button class="btn btn-outline btn-sm w-full mt-md" onclick="applyFilters()">Apply Price</button>
+    </div>
+
+    <!-- Rating Filter -->
+    <div class="filter-group">
+      <div class="filter-group-title">Min Rating</div>
+      <label class="filter-option">
+        <input type="radio" name="rating" value="" checked onchange="applyFilters()"> All Ratings
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="rating" value="4" onchange="applyFilters()"> ⭐⭐⭐⭐ 4+
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="rating" value="3" onchange="applyFilters()"> ⭐⭐⭐ 3+
+      </label>
+    </div>
+
+    <button class="btn btn-outline btn-sm w-full" onclick="clearFilters()">Clear All Filters</button>
+  </aside>
+
+  <!-- Products Main Content -->
+  <main>
+    <!-- Header -->
+    <div class="products-header">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:4px;">All Products</h1>
+        <div class="products-count" id="products-count">Loading products...</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <select class="sort-select" id="sort-select" onchange="applyFilters()">
+          <option value="">Sort: Latest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+          <option value="popular">Most Popular</option>
+        </select>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="setView('grid')" id="view-grid-btn">⊞ Grid</button>
+          <button class="btn btn-sm btn-outline" onclick="setView('list')" id="view-list-btn">☰ List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="products-grid" class="products-grid">
+      <!-- Loaded via JS -->
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="pagination"></div>
+  </main>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  // ==============================
+  // Products Page Logic
+  // ==============================
+  let currentPage = 1;
+  let currentView = 'grid';
+  let searchTimeout = null;
+
+  // Initialize from URL params
+  function initFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get('category');
+    const search = params.get('search');
+
+    if (category) {
+      const radio = document.querySelector(`input[name="category"][value="${category}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    if (search) {
+      document.getElementById('search-input').value = search;
+    }
+  }
+
+  function applyFilters(page = 1) {
+    currentPage = page;
+    const category = document.querySelector('input[name="category"]:checked')?.value || '';
+    const minPrice = document.getElementById('min-price').value;
+    const maxPrice = document.getElementById('max-price').value;
+    const sort = document.getElementById('sort-select').value;
+    const search = document.getElementById('search-input').value;
+
+    let params = `page=${page}&limit=12`;
+    if (category) params += `&category=${encodeURIComponent(category)}`;
+    if (minPrice) params += `&minPrice=${minPrice}`;
+    if (maxPrice) params += `&maxPrice=${maxPrice}`;
+    if (sort) params += `&sort=${sort}`;
+    if (search) params += `&search=${encodeURIComponent(search)}`;
+
+    loadProducts(params);
+  }
+
+  async function loadProducts(queryParams) {
+    const grid = document.getElementById('products-grid');
+    const countEl = document.getElementById('products-count');
+
+    grid.innerHTML = SS.createSkeletonCards(8);
+    countEl.textContent = 'Loading...';
+
+    try {
+      const data = await SS.api.get(`/products?${queryParams}`);
+
+      if (data.products.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon">🔍</div>
+            <h3 class="empty-title">No Products Found</h3>
+            <p class="empty-desc">Try adjusting your filters or search terms</p>
+            <button class="btn btn-primary" onclick="clearFilters()">Clear Filters</button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = data.products.map(p => SS.createProductCard(p)).join('');
+      }
+
+      countEl.textContent = `Showing ${data.products.length} of ${data.total} products`;
+      renderPagination(data.currentPage, data.totalPages);
+
+    } catch (error) {
+      // Demo mode - show sample products
+      const demoProducts = getDemoProducts();
+      grid.innerHTML = demoProducts.map(p => SS.createProductCard(p)).join('');
+      countEl.textContent = `Showing ${demoProducts.length} products (Demo Mode)`;
+      renderPagination(1, 1);
+    }
+  }
+
+  function renderPagination(current, total) {
+    const container = document.getElementById('pagination');
+    if (total <= 1) { container.innerHTML = ''; return; }
+
+    let html = '';
+    if (current > 1) {
+      html += `<button class="page-btn" onclick="applyFilters(${current - 1})">←</button>`;
+    }
+
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - 2 && i <= current + 2)) {
+        html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="applyFilters(${i})">${i}</button>`;
+      } else if (i === current - 3 || i === current + 3) {
+        html += `<span style="color:var(--text-tertiary);padding:0 8px;">...</span>`;
+      }
+    }
+
+    if (current < total) {
+      html += `<button class="page-btn" onclick="applyFilters(${current + 1})">→</button>`;
+    }
+
+    container.innerHTML = html;
+  }
+
+  function clearFilters() {
+    document.querySelectorAll('input[name="category"]')[0].checked = true;
+    document.getElementById('min-price').value = '';
+    document.getElementById('max-price').value = '';
+    document.getElementById('sort-select').value = '';
+    document.getElementById('search-input').value = '';
+    applyFilters();
+  }
+
+  function setView(view) {
+    currentView = view;
+    const grid = document.getElementById('products-grid');
+    const gridBtn = document.getElementById('view-grid-btn');
+    const listBtn = document.getElementById('view-list-btn');
+
+    if (view === 'list') {
+      grid.style.gridTemplateColumns = '1fr';
+      gridBtn.classList.remove('btn-secondary');
+      gridBtn.classList.add('btn-outline');
+      listBtn.classList.add('btn-secondary');
+      listBtn.classList.remove('btn-outline');
+    } else {
+      grid.style.gridTemplateColumns = '';
+      gridBtn.classList.add('btn-secondary');
+      gridBtn.classList.remove('btn-outline');
+      listBtn.classList.remove('btn-secondary');
+      listBtn.classList.add('btn-outline');
+    }
+  }
+
+  // Search with debounce
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    clearTimeout(searchTimeout);
+    const val = e.target.value;
+
+    if (val.length > 2) {
+      loadSuggestions(val);
+    } else {
+      document.getElementById('suggestions-dropdown').classList.remove('show');
+    }
+
+    searchTimeout = setTimeout(() => {
+      if (val.length === 0 || val.length > 2) {
+        applyFilters();
+      }
+    }, 500);
+  });
+
+  document.getElementById('search-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      document.getElementById('suggestions-dropdown').classList.remove('show');
+      applyFilters();
+    }
+  });
+
+  async function loadSuggestions(query) {
+    const dropdown = document.getElementById('suggestions-dropdown');
+    try {
+      const data = await SS.api.get(`/products/suggestions?q=${encodeURIComponent(query)}`);
+      if (data.suggestions.length > 0) {
+        dropdown.innerHTML = data.suggestions.map(s => `
+          <div class="suggestion-item" onclick="selectSuggestion('${s.name}')">
+            <img src="${s.image}" class="suggestion-img" alt="${s.name}"
+                 onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=40'">
+            <div>
+              <div class="suggestion-name">${s.name}</div>
+              <div class="suggestion-price">${SS.formatPrice(s.price)}</div>
+            </div>
+          </div>
+        `).join('');
+        dropdown.classList.add('show');
+      } else {
+        dropdown.classList.remove('show');
+      }
+    } catch (e) {
+      dropdown.classList.remove('show');
+    }
+  }
+
+  function selectSuggestion(name) {
+    document.getElementById('search-input').value = name;
+    document.getElementById('suggestions-dropdown').classList.remove('show');
+    applyFilters();
+  }
+
+  // Close suggestions when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) {
+      document.getElementById('suggestions-dropdown').classList.remove('show');
+    }
+  });
+
+  function getDemoProducts() {
+    return [
+      { _id:'d1', name:'MacBook Pro 16" M3 Max', category:'Electronics', image:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400', price:249999, originalPrice:279999, discount:11, rating:4.9, numReviews:128, badge:'Hot', stock:15 },
+      { _id:'d2', name:'iPhone 15 Pro Max', category:'Electronics', image:'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400', price:134900, originalPrice:149900, discount:10, rating:4.8, numReviews:256, badge:'New', stock:32 },
+      { _id:'d3', name:'Sony WH-1000XM5 Headphones', category:'Electronics', image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400', price:24999, originalPrice:34999, discount:29, rating:4.7, numReviews:445, badge:'Sale', stock:50 },
+      { _id:'d4', name:'Apple Watch Ultra 2', category:'Accessories', image:'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400', price:89900, originalPrice:99900, discount:10, rating:4.8, numReviews:89, badge:'Hot', stock:20 },
+      { _id:'d5', name:'Nike Air Jordan 4 Retro', category:'Fashion', image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', price:14999, originalPrice:17999, discount:17, rating:4.7, numReviews:312, badge:'Hot', stock:45 },
+      { _id:'d6', name:"Levi's 511 Slim Fit Jeans", category:'Fashion', image:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=400', price:3999, originalPrice:5499, discount:27, rating:4.5, numReviews:892, badge:'Sale', stock:120 },
+      { _id:'d7', name:'The Psychology of Money', category:'Books', image:'https://images.unsplash.com/photo-1592496431122-2349e0fbc666?w=400', price:499, originalPrice:699, discount:29, rating:4.9, numReviews:2456, badge:'Hot', stock:200 },
+      { _id:'d8', name:'Atomic Habits', category:'Books', image:'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=400', price:449, originalPrice:599, discount:25, rating:4.8, numReviews:5678, badge:'Hot', stock:300 },
+      { _id:'d9', name:'DJI Mini 4 Pro Drone', category:'Electronics', image:'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=400', price:74999, originalPrice:84999, discount:12, rating:4.8, numReviews:134, badge:'New', stock:12 },
+      { _id:'d10', name:'Herman Miller Aeron Chair', category:'Home & Living', image:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=400', price:189999, originalPrice:199999, discount:5, rating:4.9, numReviews:567, badge:'Limited', stock:7 },
+      { _id:'d11', name:'iPad Pro 12.9" M2', category:'Electronics', image:'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400', price:109900, originalPrice:124900, discount:12, rating:4.8, numReviews:201, badge:'Hot', stock:25 },
+      { _id:'d12', name:'Samsung 65" Neo QLED 8K TV', category:'Electronics', image:'https://images.unsplash.com/photo-1593784991095-a205069470b6?w=400', price:399999, originalPrice:449999, discount:11, rating:4.6, numReviews:67, badge:'Limited', stock:8 },
+    ];
+  }
+
+  // Initialize page
+  initFromURL();
+  applyFilters();
+</script>
+</body>
+</html>

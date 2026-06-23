@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard - ShopSphere AI</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo">ShopSphere AI</div>
+    <div class="preloader-spinner"></div>
+  </div>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">ShopSphere AI</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/products.html" class="nav-link">Products</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle" id="theme-toggle"><div class="theme-toggle-knob"></div></div>
+    <a href="/cart.html" class="nav-icon-btn cart-icon-btn">🛒<span class="cart-badge" style="display:none">0</span></a>
+    <div id="nav-auth"><a href="/login.html" class="btn btn-primary btn-sm">Sign In</a></div>
+    <div id="nav-user" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <a href="/dashboard.html" class="nav-icon-btn">👤 <span id="nav-user-name"></span></a>
+      <a href="#" class="nav-icon-btn" id="logout-btn">🚪</a>
+    </div>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <span class="mobile-nav-close">✕</span>
+  <a href="/" class="mobile-nav-link">Home</a>
+  <a href="/products.html" class="mobile-nav-link">Products</a>
+  <a href="/cart.html" class="mobile-nav-link">Cart</a>
+  <a href="#" class="mobile-nav-link" id="logout-mobile">Logout</a>
+</div>
+
+<div class="dashboard-page">
+  <div class="dashboard-grid">
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <!-- User Info -->
+      <div style="text-align:center;padding-bottom:1.5rem;border-bottom:1px solid var(--border-color);margin-bottom:1.5rem;">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem;font-weight:800;color:white;" id="avatar-circle">?</div>
+        <div style="font-weight:800;font-size:1.1rem;" id="sidebar-name">Loading...</div>
+        <div style="font-size:0.75rem;color:var(--text-tertiary);margin-top:4px;" id="sidebar-email"></div>
+      </div>
+
+      <!-- Nav -->
+      <div onclick="showSection('profile')" class="sidebar-nav-item active" id="nav-profile">👤 Profile</div>
+      <div onclick="showSection('orders')" class="sidebar-nav-item" id="nav-orders">📦 My Orders</div>
+      <div onclick="showSection('wishlist')" class="sidebar-nav-item" id="nav-wishlist">❤️ Wishlist</div>
+      <div onclick="showSection('addresses')" class="sidebar-nav-item" id="nav-addresses">📍 Addresses</div>
+      <div onclick="showSection('settings')" class="sidebar-nav-item" id="nav-settings">⚙️ Settings</div>
+      <div class="divider"></div>
+      <a href="#" class="sidebar-nav-item" id="logout-btn" style="color:var(--accent-red);">🚪 Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+
+      <!-- Profile Section -->
+      <div id="section-profile">
+        <h1 style="font-size:1.75rem;font-weight:900;margin-bottom:2rem;" data-aos="fade-right">
+          My Profile
+        </h1>
+        <div class="glass-card" style="padding:2rem;" data-aos="fade-up">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-input" id="profile-name" placeholder="Full Name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" id="profile-email" placeholder="Email" readonly style="opacity:0.7;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Member Since</label>
+              <input type="text" class="form-input" id="profile-date" readonly style="opacity:0.7;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Type</label>
+              <input type="text" class="form-input" id="profile-role" readonly style="opacity:0.7;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password (leave blank to keep current)</label>
+              <input type="password" class="form-input" id="profile-password" placeholder="New password">
+            </div>
+          </div>
+          <button class="btn btn-primary magnetic-btn" onclick="updateProfile()">
+            💾 Save Changes
+          </button>
+        </div>
+      </div>
+
+      <!-- Orders Section -->
+      <div id="section-orders" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;" data-aos="fade-right">
+          <h1 style="font-size:1.75rem;font-weight:900;">My Orders</h1>
+          <a href="/products.html" class="btn btn-primary btn-sm">+ Shop More</a>
+        </div>
+        <div id="orders-list">
+          <div style="text-align:center;padding:3rem;color:var(--text-tertiary);">Loading orders...</div>
+        </div>
+      </div>
+
+      <!-- Wishlist Section -->
+      <div id="section-wishlist" style="display:none;">
+        <h1 style="font-size:1.75rem;font-weight:900;margin-bottom:2rem;" data-aos="fade-right">
+          ❤️ My Wishlist
+        </h1>
+        <div id="wishlist-grid" class="products-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-tertiary);">Loading wishlist...</div>
+        </div>
+      </div>
+
+      <!-- Addresses Section -->
+      <div id="section-addresses" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;">
+          <h1 style="font-size:1.75rem;font-weight:900;" data-aos="fade-right">📍 Saved Addresses</h1>
+          <button class="btn btn-primary btn-sm" onclick="showAddressForm()">+ Add Address</button>
+        </div>
+        <div id="addresses-list">
+          <div style="text-align:center;padding:3rem;color:var(--text-tertiary);">No saved addresses yet.</div>
+        </div>
+        <!-- Add Address Form -->
+        <div id="address-form" style="display:none;margin-top:2rem;" class="glass-card" style="padding:2rem;">
+          <h3 style="font-weight:700;margin-bottom:1.5rem;">Add New Address</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Full Name</label><input type="text" class="form-input" id="addr-name" placeholder="Full Name"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Address</label><input type="text" class="form-input" id="addr-address" placeholder="Street Address"></div>
+            <div class="form-group"><label class="form-label">City</label><input type="text" class="form-input" id="addr-city" placeholder="City"></div>
+            <div class="form-group"><label class="form-label">State</label><input type="text" class="form-input" id="addr-state" placeholder="State"></div>
+            <div class="form-group"><label class="form-label">Pincode</label><input type="text" class="form-input" id="addr-pincode" placeholder="Pincode"></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" id="addr-phone" placeholder="Phone"></div>
+          </div>
+          <div style="display:flex;gap:1rem;">
+            <button class="btn btn-primary" onclick="saveAddress()">💾 Save Address</button>
+            <button class="btn btn-outline" onclick="document.getElementById('address-form').style.display='none'">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="section-settings" style="display:none;">
+        <h1 style="font-size:1.75rem;font-weight:900;margin-bottom:2rem;" data-aos="fade-right">⚙️ Account Settings</h1>
+        <div class="glass-card" style="padding:2rem;margin-bottom:1.5rem;">
+          <h3 style="font-weight:700;margin-bottom:1.5rem;">🎨 Appearance</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-weight:600;">Dark Mode</div>
+              <div style="font-size:0.875rem;color:var(--text-secondary);">Toggle between dark and light theme</div>
+            </div>
+            <div class="theme-toggle" onclick="toggleTheme()" style="cursor:pointer;">
+              <div class="theme-toggle-knob"></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:2rem;margin-bottom:1.5rem;">
+          <h3 style="font-weight:700;margin-bottom:1.5rem;color:var(--accent-red);">⚠️ Danger Zone</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-weight:600;">Delete Account</div>
+              <div style="font-size:0.875rem;color:var(--text-secondary);">Permanently delete your account and data</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="SS.Toast.warning('This feature requires admin confirmation')">
+              Delete Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  // Protect route
+  if (!SS.Auth.isLoggedIn()) {
+    window.location.href = '/login.html';
+  }
+
+  let userProfile = null;
+
+  function showSection(section) {
+    // Hide all sections
+    document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+
+    // Show target section
+    document.getElementById(`section-${section}`).style.display = 'block';
+    document.getElementById(`nav-${section}`).classList.add('active');
+
+    // Load section data
+    if (section === 'orders') loadOrders();
+    if (section === 'wishlist') loadWishlist();
+    if (section === 'addresses') loadAddresses();
+
+    // Handle URL hash
+    window.location.hash = section;
+  }
+
+  async function loadProfile() {
+    try {
+      const data = await SS.api.get('/auth/profile');
+      userProfile = data.user;
+      populateProfile(data.user);
+    } catch (error) {
+      const user = SS.Auth.getUser();
+      if (user) populateProfile(user);
+    }
+  }
+
+  function populateProfile(user) {
+    const initial = user.name ? user.name.charAt(0).toUpperCase() : '?';
+    document.getElementById('avatar-circle').textContent = initial;
+    document.getElementById('sidebar-name').textContent = user.name || '';
+    document.getElementById('sidebar-email').textContent = user.email || '';
+    document.getElementById('profile-name').value = user.name || '';
+    document.getElementById('profile-email').value = user.email || '';
+    document.getElementById('profile-date').value = user.createdAt ? SS.formatDate(user.createdAt) : '';
+    document.getElementById('profile-role').value = user.role === 'admin' ? '👑 Admin' : '👤 Customer';
+  }
+
+  async function updateProfile() {
+    const name = document.getElementById('profile-name').value.trim();
+    const password = document.getElementById('profile-password').value;
+
+    const body = { name };
+    if (password) body.password = password;
+
+    try {
+      const data = await SS.api.put('/auth/profile', body);
+      SS.Toast.success('Profile updated successfully!');
+      const user = SS.Auth.getUser();
+      user.name = name;
+      localStorage.setItem('ss_user', JSON.stringify(user));
+      SS.Auth.updateNavUI();
+      populateProfile(user);
+    } catch (error) {
+      SS.Toast.error(error.message || 'Update failed');
+    }
+  }
+
+  async function loadOrders() {
+    const container = document.getElementById('orders-list');
+    container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-tertiary);">Loading...</div>';
+
+    try {
+      const data = await SS.api.get('/orders/my');
+      renderOrders(data.orders);
+    } catch (error) {
+      renderOrders(getDemoOrders());
+    }
+  }
+
+  function renderOrders(orders) {
+    const container = document.getElementById('orders-list');
+
+    if (!orders || orders.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3 class="empty-title">No Orders Yet</h3>
+          <p class="empty-desc">Start shopping and your orders will appear here!</p>
+          <a href="/products.html" class="btn btn-primary">Start Shopping</a>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = orders.map(order => `
+      <div class="glass-card" style="padding:1.5rem;margin-bottom:1rem;" data-aos="fade-up">
+        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:4px;">Order ID</div>
+            <div style="font-family:monospace;font-weight:700;font-size:0.875rem;">${order._id}</div>
+            <div style="font-size:0.75rem;color:var(--text-tertiary);margin-top:4px;">${SS.formatDate(order.createdAt)}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="order-status-badge status-${order.status.toLowerCase()}">${order.status}</span>
+            <div style="font-size:1.1rem;font-weight:800;margin-top:0.5rem;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+              ${SS.formatPrice(order.totalAmount)}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-color);display:flex;gap:0.75rem;overflow-x:auto;">
+          ${order.items.map(item => `
+            <div style="flex-shrink:0;text-align:center;">
+              <img src="${item.image}" alt="${item.name}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;"
+                   onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=60'">
+              <div style="font-size:0.65rem;color:var(--text-tertiary);margin-top:4px;max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+            </div>
+          `).join('')}
+        </div>
+        <!-- Status Timeline -->
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-color);">
+          <div style="display:flex;gap:0;overflow-x:auto;">
+            ${['Processing', 'Packed', 'Shipped', 'Delivered'].map((status, i) => {
+              const statuses = ['Processing', 'Packed', 'Shipped', 'Delivered'];
+              const currentIdx = statuses.indexOf(order.status);
+              const isCompleted = i <= currentIdx;
+              const isActive = i === currentIdx;
+              return `
+                <div style="display:flex;align-items:center;flex:1;min-width:80px;">
+                  <div style="text-align:center;flex:1;">
+                    <div style="width:28px;height:28px;border-radius:50%;${isCompleted ? 'background:var(--gradient-primary)' : 'background:var(--bg-glass);border:2px solid var(--border-color)'};display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:0.75rem;color:${isCompleted ? 'white' : 'var(--text-tertiary)'};">
+                      ${isCompleted ? '✓' : (i + 1)}
+                    </div>
+                    <div style="font-size:0.65rem;margin-top:4px;color:${isActive ? 'var(--accent-primary)' : 'var(--text-tertiary)'};">${status}</div>
+                  </div>
+                  ${i < 3 ? `<div style="height:2px;background:${i < currentIdx ? 'var(--gradient-primary)' : 'var(--border-color)'};flex:1;"></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadWishlist() {
+    const grid = document.getElementById('wishlist-grid');
+    const wishlistIds = SS.Wishlist.getItems();
+
+    if (wishlistIds.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;" class="empty-state">
+          <div class="empty-icon">🤍</div>
+          <h3 class="empty-title">Your Wishlist is Empty</h3>
+          <p class="empty-desc">Save items you love to your wishlist</p>
+          <a href="/products.html" class="btn btn-primary">Browse Products</a>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = SS.createSkeletonCards(4);
+
+    try {
+      // Load wishlist products
+      const productPromises = wishlistIds.slice(0, 8).map(id => SS.api.get(`/products/${id}`));
+      const results = await Promise.allSettled(productPromises);
+      const products = results
+        .filter(r => r.status === 'fulfilled')
+        .map(r => r.value.product);
+
+      grid.innerHTML = products.length > 0
+        ? products.map(p => SS.createProductCard(p)).join('')
+        : '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-tertiary);">Wishlist items not available</div>';
+    } catch (error) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-tertiary);">Failed to load wishlist</div>';
+    }
+  }
+
+  async function loadAddresses() {
+    const container = document.getElementById('addresses-list');
+
+    try {
+      const data = await SS.api.get('/auth/profile');
+      const addresses = data.user.addresses || [];
+
+      if (addresses.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding:2rem;">
+            <div class="empty-icon">📍</div>
+            <h3 class="empty-title">No Saved Addresses</h3>
+            <p class="empty-desc">Add delivery addresses for faster checkout</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = addresses.map((addr, i) => `
+          <div class="glass-card" style="padding:1.5rem;margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+              <div>
+                ${addr.isDefault ? '<span style="font-size:0.7rem;font-weight:700;color:var(--accent-primary);background:rgba(99,102,241,0.1);padding:2px 8px;border-radius:999px;margin-bottom:0.5rem;display:inline-block;">Default</span>' : ''}
+                <div style="font-weight:700;">${addr.fullName}</div>
+                <div style="font-size:0.875rem;color:var(--text-secondary);line-height:1.8;margin-top:4px;">
+                  ${addr.address}<br>
+                  ${addr.city}, ${addr.state} - ${addr.pincode}<br>
+                  📞 ${addr.phone}
+                </div>
+              </div>
+              <div style="display:flex;gap:0.5rem;">
+                <button class="btn btn-outline btn-sm">Edit</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (error) {
+      container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-tertiary);">No saved addresses yet.</div>';
+    }
+  }
+
+  function showAddressForm() {
+    const form = document.getElementById('address-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  async function saveAddress() {
+    const address = {
+      fullName: document.getElementById('addr-name').value,
+      address: document.getElementById('addr-address').value,
+      city: document.getElementById('addr-city').value,
+      state: document.getElementById('addr-state').value,
+      pincode: document.getElementById('addr-pincode').value,
+      phone: document.getElementById('addr-phone').value,
+    };
+
+    if (!address.fullName || !address.address || !address.city) {
+      SS.Toast.error('Please fill in all fields');
+      return;
+    }
+
+    try {
+      await SS.api.post('/auth/addresses', address);
+      SS.Toast.success('Address saved!');
+      document.getElementById('address-form').style.display = 'none';
+      loadAddresses();
+    } catch (error) {
+      SS.Toast.error('Failed to save address');
+    }
+  }
+
+  function getDemoOrders() {
+    return [
+      {
+        _id: 'ORD-' + Date.now(),
+        createdAt: new Date().toISOString(),
+        status: 'Processing',
+        totalAmount: 249999,
+        items: [{ name: 'MacBook Pro 16" M3 Max', image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=60', price: 249999, quantity: 1 }],
+      },
+    ];
+  }
+
+  // Initialize
+  loadProfile();
+
+  // Handle hash navigation
+  const hash = window.location.hash.replace('#', '');
+  if (hash && ['profile', 'orders', 'wishlist', 'addresses', 'settings'].includes(hash)) {
+    showSection(hash);
+  }
+</script>
+</body>
+</html>
